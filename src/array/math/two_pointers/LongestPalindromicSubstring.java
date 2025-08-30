@@ -10,6 +10,7 @@ Example 1:
 Input: s = "babad"
 Output: "bab"
 Explanation: "aba" is also a valid answer.
+
 Example 2:
 
 Input: s = "cbbd"
@@ -20,6 +21,31 @@ Constraints:
 1 <= s.length <= 1000
 s consist of only digits and English letters.
 * */
+
+/*
+Codechef : Dispute Resolving
+
+You and Arup were arguing for who is a better problem solver, to resolve the matter
+you two came to Aman and decided that his decision will be considered final.
+
+Aman gave you both a string S of length N and
+asked you both to find the length of the longest substring X
+of the array such that reverse(X) = X
+
+input:
+3
+3
+aba
+4
+abcd
+6
+abbacc
+
+output:
+3
+1
+4
+ */
 
 public class LongestPalindromicSubstring {
 
@@ -84,5 +110,51 @@ public class LongestPalindromicSubstring {
         String s = "babad";
         String longest = lps.longestPalindrome(s);
         System.out.println(longest);
+
+        s = "forgeeksskeegfor";
+        //Output: "geeksskeeg"
+
+        int length = longestPalindromeSubstring(s);
+        System.out.println(length);
+    }
+
+    //best approach: Expand around center
+    static int longestPalindromeSubstring(String s) {
+
+        int n = s.length();
+
+        if (n < 1)
+            return 0;
+
+        int start = 0, end = 0;
+
+        for (int i = 0; i < n; i++) {
+            // Odd length palindrome (center is i)
+            int len1 = expandFromCenter(s, i, i, n);
+
+            // Even length palindrome (center is between i and i+1)
+            int len2 = expandFromCenter(s, i, (i + 1), n);
+
+            int len = Math.max(len1, len2);
+
+            // Update longest substring indices
+            if (len > end - start) {
+                start = i - (len - 1) / 2;
+                end   = i + len / 2;
+            }
+        }
+
+        //return s.substring(start, end + 1);
+
+        return end + 1 - start;
+    }
+
+    static int expandFromCenter(String s, int left, int right, int n) {
+        while (left >= 0 && right < n && s.charAt(left) == s.charAt(right)) {
+            left--;
+            right++;
+        }
+        // length of palindrome = right - left - 1
+        return right - left - 1;
     }
 }

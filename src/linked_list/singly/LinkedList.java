@@ -661,7 +661,21 @@ Output: 3 -> 2 -> 1 -> 5 -> 4
         for (int i = 0; i < left - 1; ++i) {
             prev = prev.next;
         }
-
+        /*
+        for (int i = 1; i < left; i++) {
+            prev = prev.next;
+        }
+        * */
+        /*
+         Node start = prev.next;
+        Node then = start.next;
+        for (int i = L; i < R; i++) {
+                start.next = then.next;
+                then.next = prev.next;
+                prev.next = then;
+                then = start.next;
+           }
+         */
         Node current = prev.next;
 
         for (int i = 0; i < right - left; ++i) {
@@ -825,6 +839,36 @@ Output: 3 -> 2 -> 1 -> 5 -> 4
             slow = slow.next;
         }
         return slow;
+    }
+
+     int findMiddleElement(Node head){
+        Node fast = head;
+        Node slow = head;
+        while(fast != null && fast.next != null){
+            fast = fast.next.next;
+            slow = slow.next;
+        }
+        return slow.data;
+    }
+
+    int getMiddle(Node head){
+
+        Node slow = head;
+        Node fast = head;
+
+        while(fast.next != null && fast.next.next != null){
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        int middle = -1;
+
+        if(fast.next == null){
+            middle = slow.data;
+        }else{
+            middle = slow.next.data;
+        }
+        return middle;
     }
 
     /*
@@ -1446,6 +1490,11 @@ Given 1->1->1->2->3, return 2->3.
     Linked List:  [19 18 16 12 8 8]
     Next Smaller: [18 16 12 8 -1 -1]
     * */
+    /**
+     * Finds the next smaller value for each node in a linked list.
+     * @param head The head of the linked list.
+     * @return The head of the modified linked list.
+     */
     public Node nextSmallerValue(Node head) {
 
         Stack<Node> nodeStack = new Stack<>();

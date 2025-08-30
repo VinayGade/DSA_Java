@@ -47,6 +47,25 @@ Output: false
 
 public class SubArrayWithSumK {
 
+    static int countSubarrays(int[] arr, int k) {
+
+        int count = 0;
+        int sum = 0;
+
+        HashMap<Integer, Integer> map = new HashMap<>();
+
+        for(int num: arr){
+            sum += num;
+            if(sum == k){
+                count++;
+            }
+            if(map.containsKey(sum - k)){
+                count += map.get(sum - k);
+            }
+            map.put(sum, map.getOrDefault(sum, 0) + 1);
+        }
+        return count;
+    }
 
     //Zero Sum Subarray
     public static boolean hasZeroSumSubarray(int[] arr) {

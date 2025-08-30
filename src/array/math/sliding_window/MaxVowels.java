@@ -11,6 +11,25 @@ s = "abciiidef"  k=3  result = 3   iii
 * */
 public class MaxVowels {
 
+    static int maxVowels(String s, int k) {
+
+        char[] arr = s.toCharArray();
+
+        int vowel = 0;
+        for(int i=0; i<k; i++)
+            if(isVowel(arr[i]))
+                vowel++;
+        int max = vowel;
+        for(int i=k; i< arr.length; i++){
+            if(isVowel(arr[i]))
+                vowel++;
+            if(isVowel(arr[i-k]))
+                vowel--;
+            max = Math.max(max, vowel);
+        }
+        return max;
+    }
+
     public static int maximumVowelsSubstring(String s, int k){
         Set<Character> vowels = new HashSet<>();
         vowels.add('a');
@@ -42,7 +61,7 @@ public class MaxVowels {
     }
 
     // more efficient approach : better time and space complexity
-    public int maxVowels(String s, int k) {
+    static int maxVowelCount(String s, int k) {
         int vowel = 0;
         for(int i=0; i<k; i++)
             if(isVowel(s.charAt(i)))
@@ -58,7 +77,7 @@ public class MaxVowels {
         return max;
     }
 
-    private boolean isVowel(char c){
+    static boolean isVowel(char c){
         return (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u');
     }
 
@@ -71,5 +90,12 @@ public class MaxVowels {
         System.out.println("String = "+s);
         System.out.println("Sub-String length = "+k);
         System.out.println("Maximum Number of Vowels in a Substring = "+count);
+
+        s = "leetcode";
+
+        count=maxVowelCount(s, k);
+        System.out.println("String = "+s);
+        System.out.println("Sub-String length = "+k);
+        System.out.println("Maximum Number of Vowels in a Substring :"+count);
     }
 }

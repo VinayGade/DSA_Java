@@ -1636,6 +1636,80 @@ Final traversal: [1, 4, 3, 2]
         return inorder;
     }
 
+    //preorder
+    public ArrayList<Integer> preorder(TreeNode root) {
+        ArrayList<Integer> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Stack<TreeNode> stack = new Stack<>();
+        stack.push(root);
+
+        while (!stack.isEmpty()) {
+            TreeNode current = stack.pop();
+            result.add(current.data);
+
+            // Push right first so left is processed first
+            if (current.right != null) {
+                stack.push(current.right);
+            }
+            if (current.left != null) {
+                stack.push(current.left);
+            }
+        }
+        return result;
+    }
+
+    // postorder : using 2 stacks
+    public ArrayList<Integer> postorder(TreeNode root) {
+        ArrayList<Integer> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Stack<TreeNode> stack1 = new Stack<>();
+        Stack<TreeNode> stack2 = new Stack<>();
+        stack1.push(root);
+
+        while (!stack1.isEmpty()) {
+            TreeNode current = stack1.pop();
+            stack2.push(current);
+
+            if (current.left != null) stack1.push(current.left);
+            if (current.right != null) stack1.push(current.right);
+        }
+
+        while (!stack2.isEmpty()) {
+            result.add(stack2.pop().data);
+        }
+
+        return result;
+    }
+
+    // optimised - postorder : using only 1 stack
+    public ArrayList<Integer> postorderTraverse(TreeNode root) {
+        ArrayList<Integer> result = new ArrayList<>();
+        if (root == null) return result;
+
+        Stack<TreeNode> stack = new Stack<>();
+        TreeNode current = root;
+        TreeNode lastVisited = null;
+
+        while (!stack.isEmpty() || current != null) {
+            if (current != null) {
+                stack.push(current);
+                current = current.left;
+            } else {
+                TreeNode peekNode = stack.peek();
+                if (peekNode.right != null && lastVisited != peekNode.right) {
+                    current = peekNode.right;
+                } else {
+                    result.add(peekNode.data);
+                    lastVisited = stack.pop();
+                }
+            }
+        }
+
+        return result;
+    }
+
     // Using HashSet and Queue
     public boolean findTarget_Optimised(TreeNode root, int k) {
 

@@ -1,6 +1,7 @@
 package dp.memoization;
 
 //LeetCode 134. Gas Station
+// CodeChef: Petrol ki Problem
 
 /*
 There are n gas stations along a circular route, where the amount of gas at the ith station
@@ -40,6 +41,43 @@ You cannot travel back to station 2, as it requires 4 unit of gas but you only h
 Therefore, you can't travel around the circuit once no matter where you start.
 
 * */
+
+// Petrol ki Problem
+/*
+we are given n petrol pumps that are placed along a circular route.
+Each petrol pum has a certain amount of petrol given in an array petrol[] where petrol[i]
+is the amount of petrol available at the ith petrol pump.
+Additionally, we have an array cost[] where cost[i] represents the amount of petrol needed
+ to travel from the ith petrol pump to the next petrol pump (i + 1)th.
+  figure out where to start from to make such a trip, or if such a trip is even possible.
+   If it is possible, we need to return the index of the starting petrol pump,
+    otherwise, we return -1.
+    It is important to note that if an answer exists, it is unique.
+ */
+
+/*
+
+input:
+4
+5 8 2 8
+6 5 6 6
+
+output:
+3
+
+Its only if they start from the last petrol pump that they start ,they can reach the same petrol pump again.
+
+input
+3
+2 3 4
+3 4 3
+
+output:
+-1
+
+No matter where they start, they cannot complete the trip.
+* */
+
 public class GasStation {
 
     public static int canCompleteCircuit(int[] gas, int[] cost) {
@@ -61,5 +99,39 @@ public class GasStation {
         int[] cost = {3,4,5,1,2};
         int output = canCompleteCircuit(gas, cost);
         System.out.println("gas station's index to travel around circuit : "+output);
+    }
+
+    //approach :  2 - pointers
+    static int canCompleteTrip(int[] petrol, int[] cost) {
+        // n represents the total number of gas stations
+        int n = petrol.length;
+
+        // Initialize index pointers for the circular route
+        int start = n - 1; // Start from the last station
+        int end = n - 1;   // End at the last station initially
+
+        // Initialize a sum to keep track of the remaining gas and count of stations checked
+        int sum = 0;
+        int stationsChecked = 0;
+
+        // Iterate until we've checked all stations
+        while (stationsChecked < n) {
+            // Calculate the remaining gas after visiting a station
+            sum += petrol[end] - cost[end];
+            stationsChecked++; // Increment the number of stations checked
+            end = (end + 1) % n; // Move to the next station circularly
+
+            // If we have a deficit (sum < 0), try starting from an earlier station
+            while (sum < 0 && stationsChecked < n) {
+                start--; // Decrement start index to check an earlier station
+                sum += petrol[start] - cost[start]; // Update sum for the new start station
+                stationsChecked++; // Increment the number of stations checked
+            }
+        }
+
+        // If we have remaining gas (sum >= 0),
+        // return the starting station
+        // Else, return -1 indicating the trip cannot be completed
+        return sum >= 0 ? start : -1;
     }
 }
