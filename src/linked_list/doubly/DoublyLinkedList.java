@@ -359,4 +359,51 @@ public class DoublyLinkedList {
         }
         return head;
     }
+
+    // Delete All Occurrences of a Key
+    /*
+    eg.
+    Input:
+    head -> 10 -> 20 -> 30 -> 20 -> 40 -> 20
+
+    key = 20
+
+    output:
+       10 -> 30 -> 40
+    * */
+
+    public static DoublyLinkedNode deleteAllOccurrences(DoublyLinkedNode head, int X) {
+
+        if (head == null) {
+            return null;
+        }
+
+        DoublyLinkedNode temp = head;
+
+        while (temp != null) {
+
+            if (temp.data == X) {
+                // delete from begin
+
+                if (temp == head) {
+                    head = head.next;
+                    if(head != null)
+                        head.prev = null;
+                }
+
+                // delete from middle
+                else {
+                    temp.prev.next = temp.next;
+                    if (temp.next != null) {
+                        temp.next.prev = temp.prev;
+                    }
+                }
+            } else {
+                temp = temp.next;
+                continue;
+            }
+            temp = head;
+        }
+        return head;
+    }
 }

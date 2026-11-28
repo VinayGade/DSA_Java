@@ -51,7 +51,7 @@ public class BSTfromArr {
     }
 
     public static void inOrderTraversal(TreeNode root){
-        if(root == null)
+        if(isEmpty(root))
             return;
 
         inOrderTraversal(root.left);
@@ -64,7 +64,7 @@ public class BSTfromArr {
     }
 
     static boolean isLeaf(TreeNode node){
-        return node.left == null && node.right == null;
+        return node != null && node.left == null && node.right == null;
     }
 
     public static void main(String[] args) throws Exception

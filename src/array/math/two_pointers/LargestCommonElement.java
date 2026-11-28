@@ -1,6 +1,7 @@
 package array.math.two_pointers;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Scanner;
 
 // Largest Common Element in Two Arrays
@@ -64,6 +65,61 @@ public class LargestCommonElement {
             arr1[i] = sc.nextInt();
         for (int i = 0; i < m; i++)
             arr2[i] = sc.nextInt();
-        System.out.println(largestCommonElement(arr1, arr2));
+        System.out.println(largestCommonElement2Arr(arr1, arr2));
+    }
+
+    /*Time Complexity :
+        Sorting : O ( N log N + M log M )
+        findlargestCommon: O(N)
+        overall : O (N + N log N)
+     */
+    public static int largestCommonElement2Arr(int[] arr1, int[] arr2) {
+
+        int n = arr1.length;
+        int m = arr2.length;
+
+        int commonMax = -1;
+
+        Arrays.sort(arr1);
+        Arrays.sort(arr2);
+
+        // 2 pointers : i, j begin from end of both Arrays
+
+        int i = n-1;
+        int j = m-1;
+
+        while(i>=0 && j>=0){
+            if(arr1[i] > arr2[j]){
+                i--;
+            }else if(arr1[i] < arr2[j]){
+                j--;
+            }else{
+                commonMax = arr2[j];
+                break;
+            }
+        }
+        return commonMax;
+    }
+
+    // approach 2: HashSet
+    // Time complexity : O(N+M)
+    // Space complexity : O(N)
+    public static int highestCommonElement(int[] arr1, int[] arr2) {
+        HashSet<Integer> set1 = new HashSet<>();
+        int largestCommon = -1;
+
+        // Add elements of arr1 to the HashSet
+        for (int num : arr1) {
+            set1.add(num);
+        }
+
+        // Iterate through arr2 and check for common elements
+        for (int num : arr2) {
+            if (set1.contains(num)) {
+                largestCommon = Math.max(largestCommon, num);
+            }
+        }
+
+        return largestCommon;
     }
 }

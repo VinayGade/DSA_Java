@@ -19,6 +19,31 @@ Explanation: All the characters in the given string are repeating.
 * */
 public class FirstNonRepeatingChar {
 
+    public char firstNonRepeatingChar(String s) {
+
+        int n = s.length();
+
+        Map<Character, Boolean> visited = new LinkedHashMap<>();
+
+        for(int i=0; i<n; i++){
+            char c = s.charAt(i);
+            if(visited.containsKey(c)){
+                if(!visited.get(c)){
+                    visited.put(c, true);
+                }
+            }else{
+                visited.put(c, false);
+            }
+        }
+
+        for(Map.Entry<Character, Boolean> entry: visited.entrySet()){
+            if(!entry.getValue()){
+                return entry.getKey();
+            }
+        }
+        return '$';
+    }
+
     // Function to find the first non-repeating character in a string.
     static char nonRepeatingChar(String s) {
         char result = '$';

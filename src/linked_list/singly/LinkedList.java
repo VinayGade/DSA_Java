@@ -286,6 +286,85 @@ public class LinkedList {
         }
     }
 
+    // LeetCode 3217. Delete Nodes From Linked List Present in Array
+
+    /*
+    You are given an array of integers nums and the head of a linked list.
+    Return the head of the modified linked list after removing all nodes
+    from the linked list that have a value that exists in nums.
+
+    Input: nums = [1,2,3], head = [1,2,3,4,5]
+
+    Output: [4,5]
+
+    Input: nums = [1], head = [1,2,1,2,1,2]
+
+    Output: [2,2,2]
+
+    Input: nums = [5], head = [1,2,3,4]
+
+    Output: [1,2,3,4]
+    * */
+
+    /*
+    Delete all occurences of nodes present in array
+    */
+
+    public Node modifiedList(int[] arr, Node head) {
+
+        Set<Integer> set = new HashSet<>();
+
+        for (int x : arr)
+            set.add(x);
+
+        Map<Integer, Integer> frequencies = findFrequencies(head, set);
+
+        // Dummy node to handle head deletions
+        Node dummy = new Node(0);
+        dummy.next = head;
+
+        Node temp = dummy;
+        while(temp.next != null && !frequencies.isEmpty()){
+            int key = temp.next.data;
+            if(frequencies.containsKey(key)){
+
+                // Decrease or remove from map
+                int frequency = frequencies.get(key);
+
+                if(frequency == 1){
+                    frequencies.remove(key);
+                }else{
+                    frequencies.put(key, frequency - 1);
+                }
+                temp.next = temp.next.next;
+            }else{
+                temp = temp.next;
+            }
+        }
+
+        return dummy.next;
+    }
+
+    Map<Integer, Integer> findFrequencies(Node head, Set<Integer> set){
+
+        Map<Integer, Integer> frequencies = new HashMap<>();
+
+        Node temp = head;
+
+        while(temp != null){
+            int key = temp.data;
+            if(set.contains(key)){
+                if(frequencies.containsKey(key)){
+                    frequencies.put(key, frequencies.get(key) + 1);
+                }else{
+                    frequencies.put(key, 1);
+                }
+            }
+            temp = temp.next;
+        }
+        return frequencies;
+    }
+
     public int kthFromLast(int k){
         //brute force
         //1. size of list
@@ -683,6 +762,32 @@ Output: 3 -> 2 -> 1 -> 5 -> 4
             current.next = nextNode.next;
             nextNode.next = prev.next;
             prev.next = nextNode;
+        }
+
+        return dummy.next;
+    }
+
+    Node reverseSegment(Node head, int L, int R) {
+        if (head == null || L == R) {
+            return head;
+        }
+
+        Node dummy = new Node(0);
+        dummy.next = head;
+        Node prev = dummy;
+
+        for (int i = 1; i < L; i++) {
+            prev = prev.next;
+        }
+
+        Node start = prev.next;
+        Node then = start.next;
+
+        for (int i = L; i < R; i++) {
+            start.next = then.next;
+            then.next = prev.next;
+            prev.next = then;
+            then = start.next;
         }
 
         return dummy.next;
@@ -1301,6 +1406,41 @@ Given 1->1->1->2->3, return 2->3.
         return slow;
     }
 
+    // Detect Cycle in a linked list
+
+    public static Node detectCycleHead(Node head){
+
+        if(head == null || head.next == null)
+            return head;
+
+        Node fast = head;
+        Node slow = head;
+
+        while(fast != null && fast.next != null){
+
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if(fast == slow){
+                break;
+            }
+        }
+
+        // no cycle detected
+        if(fast == null || fast.next == null)
+            return null;
+
+        //find start of the cycle
+
+        slow = head;
+
+        while(slow != fast){
+            slow = slow.next;
+            fast = fast.next;
+        }
+        return slow;
+    }
+
     //Detect size of the cycle in linked list
     //Function to find the length of a loop in the linked list.
     static int countNodesinLoop(Node head){
@@ -1891,6 +2031,32 @@ Output: false
         return tempA == null ? -1 : tempA.data;
     }
 
+    // Intersection in Y Shaped Lists
+
+    public Node intersectPointOfLinkedList(Node head1, Node head2) {
+
+        if(head1 == null || head2 == null)
+            return null;
+
+        Node a = head1;
+        Node b = head2;
+
+        while(a != b){
+
+            if(a == null){
+                a = head2;
+            }else{
+                a = a.next;
+            }
+            if(b == null){
+                b = head1;
+            }else{
+                b = b.next;
+            }
+        }
+        return a;
+    }
+
     public static int intersectionPoint(Node head1, Node head2) {
         // Create a set to store the nodes of the first list
         Set<Node> nodes = new HashSet<>();
@@ -2009,5 +2175,91 @@ output
         }
 
         return minima + maxima;
+    }
+
+    static int countCriticalPoints(Node head){
+
+        if (head == null || head.next == null || head.next.next == null) {
+            return 0;
+        }
+
+        //int minima = 0;
+        //int maxima = 0;
+
+        int criticalPoints = 0;
+
+        Node prev = head;
+        Node curr = head.next;
+        Node temp = curr.next;
+        while(temp != null){
+            /*
+            if(curr.val > prev.val){
+                if(curr.val > temp.val){
+                    maxima++;
+                }
+            }
+            if(curr.val < prev.val){
+                if(curr.val < temp.val){
+                    minima++;
+                }
+            }*/
+
+            if ((curr.data > prev.data && curr.data > temp.data) ||
+                    (curr.data < prev.data && curr.data < temp.data)) {
+                criticalPoints++;
+            }
+
+            /*
+            prev = prev.next;
+            curr = curr.next;
+            temp = temp.next;
+            */
+
+            prev = curr;
+            curr = temp;
+            temp = temp.next;
+        }
+        //int criticalPoints = minima + maxima;
+        return criticalPoints;
+    }
+
+    public static LinkedNode flatten(LinkedNode head) {
+
+        if(head == null)
+            return head;
+
+        LinkedNode curr = head;
+        while(curr != null){
+            if(curr.child != null){
+
+                LinkedNode nextNode = curr.next;
+                LinkedNode children = flatten(curr.child);
+
+                curr.next = children;
+                curr.child = null;
+
+                LinkedNode currChild = children;
+                while(currChild.next != null){
+                    currChild = currChild.next;
+                }
+                currChild.next = nextNode;
+                curr = nextNode;
+            }else {
+                curr = curr.next;
+            }
+        }
+        return head;
+    }
+
+    class LinkedNode {
+        public int val;
+        public LinkedNode next;
+        public LinkedNode child;
+
+        public LinkedNode(int val) {
+            this.val = val;
+            this.next = null;
+            this.child = null;
+        }
     }
 }

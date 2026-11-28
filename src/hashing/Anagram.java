@@ -1,6 +1,7 @@
 package hashing;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.function.Function;
@@ -75,5 +76,50 @@ public class Anagram {
                         Function.identity(), Collectors.counting()));
 
         return frequencyMap;
+    }
+
+    static boolean isValidAnagrams(String str1, String str2){
+
+        int n = str1.length();
+        int m = str2.length();
+
+        if(n != m)
+            return false;
+
+        Map<Character, Integer> s1Frequencies = findCharFrequencies(str1);
+
+        Map<Character, Integer> s2Frequencies = findCharFrequencies(str2);
+
+        for(Map.Entry<Character, Integer> entry: s2Frequencies.entrySet()){
+
+            char key = entry.getKey();
+            int frequency = entry.getValue();
+
+            if(s1Frequencies.containsKey(key)){
+                if(s1Frequencies.get(key) != frequency){
+                    return false;
+                }
+            }else{
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static Map<Character, Integer> findCharFrequencies(String string){
+
+        Map<Character, Integer> frequencies = new HashMap<>();
+
+        for(int i=0; i<string.length(); i++){
+            char key = string.charAt(i);
+
+            if(frequencies.containsKey(key)){
+                frequencies.put(key, frequencies.get(key) + 1);
+            }else{
+                frequencies.put(key, 1);
+            }
+        }
+
+        return frequencies;
     }
 }

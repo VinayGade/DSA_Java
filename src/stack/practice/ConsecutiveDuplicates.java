@@ -26,6 +26,7 @@ will be removed and we will get 'Empty String'.
 import java.util.Stack;
 
 public class ConsecutiveDuplicates {
+
     public static String removePair(String s) {
 
         char[] arr = s.toCharArray();

@@ -32,11 +32,75 @@ output:
 *
 * */
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.Scanner;
 import java.util.Stack;
+import java.util.StringTokenizer;
 
 public class LargestRectangleHistogram {
 
+    // Best and Easy approach: Stack
+
+    public static int largestRectangleAreaHistogram(int[] heights) {
+        int n = heights.length;
+        int result = 0;
+        int[] ps = prevSmaller(heights, n);
+        int[] ns = nextSmaller(heights, n);
+
+        for (int i = 0; i < n; i++) {
+            int curr = (ns[i] - ps[i] - 1) * heights[i];
+            result = Math.max(curr, result);
+        }
+        return result;
+    }
+
+    static int[] prevSmaller(int[] heights, int n) {
+        int[] ps = new int[n];
+        Stack<Integer> stack = new Stack<>();
+
+        for (int i = 0; i < n; i++) {
+            while (!stack.isEmpty() && heights[stack.peek()] >= heights[i]) {
+                stack.pop();
+            }
+            if (stack.isEmpty()) {
+                ps[i] = -1;
+            } else {
+                ps[i] = stack.peek();
+            }
+            stack.push(i);
+        }
+        return ps;
+    }
+
+    static int[] nextSmaller(int[] heights, int n) {
+        int[] ns = new int[n];
+        Stack<Integer> stack = new Stack<>();
+
+        for (int i = n - 1; i >= 0; i--) {
+            while (!stack.isEmpty() && heights[stack.peek()] >= heights[i]) {
+                stack.pop();
+            }
+            if (stack.isEmpty()) {
+                ns[i] = n;  // FIXED: should be n, not -1
+            } else {
+                ns[i] = stack.peek();
+            }
+            stack.push(i);
+        }
+        return ns;
+    }
+
+    public static void main(String[] args){
+
+        int[] heights = {2,1,5,6,2,3};
+        int area = largestRectangleAreaHistogram(heights);
+
+        System.out.println(area);
+    }
+
+    /*
     public static void main(String[] args) throws java.lang.Exception
     {
         Scanner scanner = new Scanner(System.in);
@@ -64,7 +128,7 @@ public class LargestRectangleHistogram {
             }
             System.out.println(res);
         }
-    }
+    }*/
 
     public static int largestRectangleArea(int[] height) {
         int maxArea = largestRectangleArea(height, height.length);
@@ -90,7 +154,8 @@ public class LargestRectangleHistogram {
         return res;
     }
 
-    // Using Dynamic Programming
+    // Most Optimised and efficient Approach: Dynamic Programming
+
     public static int largestRectangleArea(int n, int[] height) {
         if (height == null || height.length == 0) {
             return 0;
@@ -148,5 +213,108 @@ public class LargestRectangleHistogram {
         int left = (min > s) ? getMax(heights, s, min) : 0;
         int right = (min < e - 1) ? getMax(heights, min + 1, e) : 0;
         return Math.max(Math.max(left, right), (e - s) * heights[min]);
+    }
+
+    public static int getMaxArea(int height[]) {
+
+        int n = height.length;
+
+        if(height.length == 0)
+            return 0;
+
+        Stack<Integer> stack = new Stack<>();
+
+        int i = 0;
+        int max = 0;
+
+        while(i < n){
+
+            if(stack.isEmpty() || height[i] >= height[stack.peek()]){
+                stack.push(i);
+                i++;
+            }else{
+                int p = stack.pop();
+                int h = height[p];
+                int w = stack.isEmpty() ? i : ( i - stack.peek() - 1);
+                max = Math.max(h*w, max);
+            }
+        }
+
+        while(!stack.isEmpty()){
+            int p = stack.pop();
+            int h = height[p];
+            int w = stack.isEmpty() ? i : ( i - stack.peek() - 1);
+            max = Math.max(h*w, max);
+        }
+
+        return max;
+    }
+
+    // Most Efficient approach:
+
+    static class FastReader {
+        BufferedReader br;
+        StringTokenizer st;
+
+        public FastReader() {
+            br = new BufferedReader(new InputStreamReader(System.in));
+        }
+
+        String next() {
+            while (st == null || !st.hasMoreElements()) {
+                try {
+                    st = new StringTokenizer(br.readLine());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            return st.nextToken();
+        }
+
+        int nextInt() {
+            return Integer.parseInt(next());
+        }
+
+        long nextLong() {
+            return Long.parseLong(next());
+        }
+    }
+
+    /*
+    public static void main(String[] args) {
+        FastReader in = new FastReader();
+        int t = in.nextInt();
+        while (t-- > 0) {
+            int n = in.nextInt();
+            long[] heights = new long[n];
+            for (int i = 0; i < n; i++) {
+                heights[i] = in.nextLong();
+            }
+
+            HistogramLargestRectangle histogram = new LargestRectangleHistogram()
+                    .new HistogramLargestRectangle();
+            System.out.println(histogram.largestRectangleArea(heights));
+        }
+    }*/
+
+    class HistogramLargestRectangle {
+        public long largestRectangleArea(long[] heights) {
+            int n = heights.length;
+            Stack<Integer> stack = new Stack<>();
+            long maxArea = 0;
+
+            for (int i = 0; i <= n; i++) {
+                long h = (i == n) ? 0 : heights[i];
+
+                while (!stack.isEmpty() && h < heights[stack.peek()]) {
+                    long height = heights[stack.pop()];
+                    long width = stack.isEmpty() ? i : i - stack.peek() - 1;
+                    maxArea = Math.max(maxArea, height * width);
+                }
+                stack.push(i);
+            }
+
+            return maxArea;
+        }
     }
 }

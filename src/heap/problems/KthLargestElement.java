@@ -6,7 +6,7 @@ public class KthLargestElement {
 
     public static Integer kthLargest(int arr[], int n, int k){
 
-        MaxHeap maxHeap = new MaxHeap(n);
+        MaxHeap maxHeap = new MaxHeap();
         for(int i=0; i<n; i++){
             maxHeap.insert(arr[i]);
         }

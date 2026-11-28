@@ -16,7 +16,7 @@ public class MinHeapDeletion {
         }
 
         while (!minHeap.isEmpty()) {
-            minHeap.deleteMin();
+            minHeap.extractMin();
             minHeap.display();
         }
     }

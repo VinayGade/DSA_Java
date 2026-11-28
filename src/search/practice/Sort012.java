@@ -43,5 +43,57 @@ public class Sort012 {
         List<Integer> list = Arrays.asList(0, 2, 1, 2, 0);
         sort012(list);
         list.forEach(System.out::println);
+
+        int[] arr = {0, 1, 1, 0, 1, 2, 1, 2, 0, 0, 0, 1};
+        sort012(arr);
+
+        System.out.println();
+        for(int x: arr){
+            System.out.print(x+" ");
+        }
+    }
+
+    public static void sort012(int[] arr) {
+
+        int n = arr.length;
+
+        int count0 = 0;
+        int count1 = 0;
+        int count2 = 0;
+
+        for(int x: arr){
+            switch(x){
+                case 0:
+                    count0++;
+                    continue;
+
+                case 1:
+                    count1++;
+                    continue;
+
+                case 2:
+                    count2++;
+                    continue;
+
+                default:
+                    break;
+            }
+        }
+
+        int i=0;
+        while(i < count0){
+            arr[i]=0;
+            i++;
+        }
+
+        while(i < (count0 + count1)){
+            arr[i]=1;
+            i++;
+        }
+
+        while(i < n){
+            arr[i]=2;
+            i++;
+        }
     }
 }

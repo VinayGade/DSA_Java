@@ -58,4 +58,24 @@ public class GenerateParentheses {
         char[] a=new char[n*2];
         parenthesisBackTracking(a, n, 0, 0, 0);
     }
+
+    public static void generateParenthesis(int n, int open, int close, String str, List<String> result) {
+        if(open == n && close == n) {
+            result.add(str);
+            return;
+        }
+        if(open < n) {
+            generateParenthesis(n, open + 1, close, str + "(", result);
+        }
+        if(close < open) {
+            generateParenthesis(n, open, close + 1, str + ")", result);
+        }
+    }
+
+    public static List<String> generateParentheses(int n) {
+        List<String> result = new ArrayList<>();
+        generateParenthesis(n, 0, 0, "", result);
+        return result;
+    }
+
 }

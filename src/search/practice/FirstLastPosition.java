@@ -28,6 +28,56 @@ Output: [-1,-1]
 
 public class FirstLastPosition {
 
+    // easy and efficient
+
+    public int[] findFirstLast(int[] arr, int target) {
+
+        int[] result = new int[2];
+
+        result[0] = findFirst(arr, target);
+        result[1] = findLast(arr, target);
+
+        return result;
+    }
+
+    private int findFirst(int[] arr, int target) {
+
+        int n = arr.length;
+        int index = -1;
+        int left = 0;
+        int right = n-1;
+        while(left <= right){
+            int mid = (right + left) / 2;
+            if(arr[mid] >= target){
+                right = mid - 1;
+            }else{
+                left = mid + 1;
+            }
+            if(arr[mid] == target)
+                index = mid;
+        }
+        return index;
+    }
+
+    private int findLast(int[] arr, int target) {
+        int n = arr.length;
+        int index = -1;
+        int left = 0;
+        int right = n-1;
+        while(left <= right){
+            int mid = (right + left) / 2;
+            if(arr[mid] <= target){
+                left = mid + 1;
+            }else{
+                right = mid - 1;
+            }
+            if(arr[mid] == target)
+                index = mid;
+        }
+        return index;
+    }
+
+    // optimised
     public static int[] searchRange(int[] nums, int target) {
         int[] result = {-1, -1};
         int left = binarySearch(nums, target, true);
@@ -62,9 +112,9 @@ public class FirstLastPosition {
     }
 
     public static void main(String[] args) {
-        int [] nums = {5,7,7,8,8,10};
+        int [] arr = {5,7,7,8,8,10};
         int target = 8;
-        int [] positions = searchRange(nums, target);
+        int [] positions = searchRange(arr, target);
         for (int x: positions)
             System.out.print(x+" ");
     }

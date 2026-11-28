@@ -1,7 +1,9 @@
 package hashing;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /*
 LeetCode 128: Longest Consecutive Sequence
@@ -54,6 +56,57 @@ public class LongestConsecutiveSequence {
             longestLength = Math.max(longestLength, maxLength);
         }
         return longestLength;
+    }
+
+    // Returns length of the longest consecutive subsequence (order doesn't matter).
+    public int longestConsecutiveSubSequence(int[] arr) {
+        if (arr == null || arr.length == 0) return 0;
+
+        Set<Integer> set = new HashSet<>();
+        for (int x : arr) set.add(x);  // remove duplicates
+
+        int best = 0;
+        for (int x : set) {
+            // start only if x has no predecessor -> x is the head of a run
+            if (!set.contains(x - 1)) {
+                int cur = x;
+                int len = 1;
+                while (set.contains(cur + 1)) {
+                    cur++;
+                    len++;
+                }
+                best = Math.max(best, len);
+            }
+        }
+        return best;
+    }
+
+    public int longestConsecutiveSequence(int[] arr) {
+
+        if(arr.length == 0 || arr == null)
+            return 0;
+
+        Set<Integer> set = new HashSet<>();
+
+        for(int x: arr){
+            set.add(x);
+        }
+
+        int best = 0;
+
+        for(int x: set){
+            if(!set.contains(x-1)){
+                int current = x;
+                int length = 1;
+
+                while(set.contains(current + 1)){
+                    current++;
+                    length++;
+                }
+                best = Math.max(best, length);
+            }
+        }
+        return best;
     }
 
     public static void main(String[] args) {

@@ -2,10 +2,15 @@ package tree.binary;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import tree.binary.BSTIterator;
 
 public class BinarySearchTree {
 
     TreeNode root;
+
+    public TreeNode getRoot(){
+        return root;
+    }
 
     public BinarySearchTree(){
         root = null;
@@ -20,23 +25,23 @@ public class BinarySearchTree {
     public boolean isEmpty(TreeNode root){
         return root == null;
     }
-    
-    public boolean isLeaf(TreeNode node){
-        return node.left == null && node.right == null;
+
+    public boolean isLeafNode(TreeNode node){
+        return node != null && node.left == null && node.right == null;
     }
 
     public int countChildren(TreeNode node) {
-        if(isLeaf(node))
-            return 0;
-        else if(node.left != null && node.right != null)
-            return 2;
-        else
-            return 1;
+        int count = 0;
+        if(node.left != null)
+            count++;
+        if(node.right != null)
+            count++;
+        return count;
     }
 
     public Set<TreeNode> children(TreeNode node){
         Set<TreeNode> childNodes= new LinkedHashSet<>();  // maintain order ... leftChild, rightChild
-        if(!isLeaf(node)){
+        if(!isLeafNode(node)){
             if(node.left != null)
                 childNodes.add(node.left);
             if(node.right != null)
@@ -64,6 +69,86 @@ public class BinarySearchTree {
             return search(root.left, key);
         else/* if(root.data < key) */
             return search(root.right, key);
+    }
+
+    //Iterative approach
+    public boolean searchNode(TreeNode root, int key) {
+        TreeNode temp = root;
+        while (temp != null) {
+            if (temp.data == key)
+                return true;
+            else if (key < temp.data)
+                temp = temp.left;
+            else
+                temp = temp.right;
+        }
+        return false;
+    }
+
+    // LeetCode 700. Search in a Binary Search Tree
+
+    /*
+    given the root of a binary search tree (BST) and an integer val.
+    Find the node in the BST that the node's value equals val and return the subtree rooted with that node.
+    If such a node does not exist, return null.
+
+Input: root = [4,2,7,1,3], val = 2
+Output: [2,1,3]
+    * */
+
+    public TreeNode searchBST(TreeNode root, int key) {
+
+        TreeNode temp = root;
+        while(temp != null){
+            if(key == temp.data){
+                return temp;
+            }else if(key < temp.data){
+                temp = temp.left;
+            }else{
+                temp = temp.right;
+            }
+        }
+        return null;
+    }
+
+    // Replace a 'key' node with its corresponding 'value:
+
+    public void replaceInBST(TreeNode root, int key, int value) {
+
+        TreeNode temp = root;
+        while(temp != null) {
+            if (key == temp.data) {
+                temp.data = value;
+                break;
+            } else if (key < temp.data) {
+                temp = temp.left;
+            } else {
+                temp = temp.right;
+            }
+        }
+    }
+
+    // recursive approach
+
+    public int replace(TreeNode root, int key, int value){
+
+        int result = -1;
+        if(root == null)
+            return result;
+
+        if(root.data == key){
+            root.data = value;
+            result = root.data;
+            return result;
+        }
+
+        else if(key < root.data){
+            return replace(root.left, key, value);
+        }
+
+        else{
+            return replace(root.right, key, value);
+        }
     }
 
     public TreeNode insert(TreeNode root, int data) {
@@ -113,7 +198,85 @@ public class BinarySearchTree {
         return root;
     }
 
-    // TODO: insert node in an iterative way.
+    // LeetCode 701. Insert into a Binary Search Tree
+    // insert node in an iterative way.
+    public TreeNode insertIntoBST(TreeNode root, int key) {
+
+        if(root == null) {
+            return new TreeNode(key);
+        }
+
+        TreeNode curr = root;
+        while(true){
+            if(key < curr.data){
+
+                if(curr.left == null){
+                    curr.left = new TreeNode(key);
+                    break;
+                }
+                curr = curr.left;
+            } else {
+
+                if(curr.right == null){
+                    curr.right = new TreeNode(key);
+                    break;
+                }
+                curr = curr.right;
+            }
+        }
+        return root;
+    }
+
+    // iterative approach 2
+    public void insertNodeIntoBST(TreeNode root, int key){
+
+        TreeNode treeNode = new TreeNode(key);
+
+        if(root == null){
+            root = treeNode;
+        }
+        else{
+            TreeNode temp = root;
+            TreeNode parent;
+            while(true){
+                parent = temp;
+                if(key < temp.data){
+                    temp = temp.left;
+                    if(temp == null){
+                        parent.left = treeNode;
+                    }
+                }else{
+                    temp = temp.right;
+                    if(temp == null){
+                        parent.right = treeNode;
+                    }
+                }
+            }
+        }
+    }
+
+    //  insert() method to also save the parent node:
+    void insert(ParentKeeperTreeNode currentNode, final int value) {
+        if (currentNode.left == null && value < currentNode.value) {
+            currentNode.left = new ParentKeeperTreeNode(value);
+            currentNode.left.parent = currentNode;
+            return;
+        }
+
+        if (currentNode.right == null && value > currentNode.value) {
+            currentNode.right = new ParentKeeperTreeNode(value);
+            currentNode.right.parent = currentNode;
+            return;
+        }
+
+        if (value > currentNode.value) {
+            insert(currentNode.right, value);
+        }
+
+        if (value < currentNode.value) {
+            insert(currentNode.left, value);
+        }
+    }
 
     public TreeNode delete(TreeNode root, int key){
         if(key < root.data)
@@ -125,9 +288,15 @@ public class BinarySearchTree {
         else{  // key == root.data
 
             // case 1 : leaf node
-            if(isLeaf(root))
-                return null;
+            if(isLeafNode(root)) {
 
+                /*
+                if(key == root.data) {
+                    root = null;
+                    return root;
+                }*/
+                return null;
+            }
             else{
                 //case 2 : single child : left / right
 
@@ -150,7 +319,69 @@ public class BinarySearchTree {
         return root;
     }
 
-    // TODO: define method to delete node in iterative way.
+    // delete node in iterative way.
+
+    public TreeNode deleteNode(TreeNode root, int key) {
+
+        TreeNode curr = root;
+        TreeNode prev = null;
+
+        //check if key is present in BST
+        while (curr != null && curr.data != key) {
+            prev = curr;
+            if (key < curr.data) {
+                curr = curr.left;
+            } else {
+                curr = curr.right;
+            }
+        }
+
+        //key not present
+        if (curr == null) {
+            return root;
+        }
+
+        // check if node to be deleted has at most 1 child ( <= 1 child )
+
+        if (curr.left == null || curr.right == null) {
+            TreeNode temp;
+
+            // if left child does not exist
+
+            if (curr.left == null)
+                temp = curr.right;
+            else
+                temp = curr.left;
+
+            // if node to be deleted is root
+            if (prev == null)
+                return temp;
+
+            if (curr == prev.left)
+                prev.left = temp;
+            else
+                prev.right = temp;
+        } else {
+            // check if node to be deleted has 2 children
+            // (both left and right child present)
+
+            TreeNode p = null;
+            TreeNode temp = curr.right;
+
+            while (temp.left != null) {
+                p = temp;
+                temp = temp.left;
+            }
+
+            if (p != null)
+                p.left = temp.right;
+            else
+                curr.right = temp.right;
+
+            curr.data = temp.data;
+        }
+        return root;
+    }
 
     public TreeNode smallest(TreeNode root){   // left most leaf node
         TreeNode node = root;
@@ -227,6 +458,43 @@ public class BinarySearchTree {
         inorderRange(root.right, low, high, range);
     }
 
+    // Count BST nodes that lie in a given range
+
+    /*
+    Given a Binary Search Tree (BST) and a range l-h (inclusive),
+     your task is to return the number of nodes in the BST
+      whose value lie in the given range.
+    * */
+    public static int getCountInRange(TreeNode root, int low, int high) {
+        if (root == null) {
+            return 0;
+        }
+
+        // Case 1: Current node is greater than the high limit.
+        // Everything in the right subtree will be even bigger, so only search LEFT.
+        if (root.data > high) {
+            return getCountInRange(root.left, low, high);
+        }
+
+        // Case 2: Current node is smaller than the low limit.
+        // Everything in the left subtree will be even smaller, so only search RIGHT.
+        if (root.data < low) {
+            return getCountInRange(root.right, low, high);
+        }
+
+        // Case 3: Current node is right in the range!
+        // Count this node (1) + search both left and right subtrees.
+        return 1 + getCountInRange(root.left, low, high) +
+                getCountInRange(root.right, low, high);
+    }
+
+    // LeetCode 938. Range Sum of BST
+
+    /*
+    Given the root node of a binary search tree and two integers low and high,
+  return the sum of values of all nodes with a value in the inclusive range [low, high].
+    * */
+
     public int rangeSumBST(TreeNode root, int x, int y) {
 
         int rangeSum = 0;
@@ -260,6 +528,7 @@ public class BinarySearchTree {
             return 1 + Math.max(height(root.left), height(root.right));
     }
 
+    // count nodes in BST
     public int size(TreeNode root){
         if(root == null)
             return 0;
@@ -302,11 +571,11 @@ public class BinarySearchTree {
 
     public boolean isSubtree(TreeNode root, TreeNode subRoot) {
 
-        if(isLeaf(root) && subRoot.data == root.data)
+        if(isLeafNode(root) && subRoot.data == root.data)
             return true;
         else{
             List<Integer> inorder = inorderTraversal(root);
-            if(isLeaf(subRoot))
+            if(isLeafNode(subRoot))
                 return inorder.contains(subRoot.data);
             else{
                 List<Integer> inorderSubtree = inorderTraversal(subRoot);
@@ -369,7 +638,80 @@ public class BinarySearchTree {
         return checkBST(n.left, min, n.data) && checkBST(n.right, n.data, max);
     }
 
-    List<Integer> inorderTraversal(TreeNode root){
+    public boolean isValid(TreeNode root) {
+        return isBST(root, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    boolean isBST(TreeNode node, int min, int max) {
+
+        if (node == null) {
+            return true;
+        }
+
+        // STRICT inequality
+        if (node.data <= min || node.data >= max) {
+            return false;
+        }
+
+        return checkBST(node.left, min, node.data) &&
+                checkBST(node.right, node.data, max);
+    }
+
+    // Approach 2:
+    public static void isBST(TreeNode root) {
+        if(isBinarySearchTree(root, Integer.MIN_VALUE, Integer.MAX_VALUE)){
+            System.out.println("YES");
+        }else{
+            System.out.println("NO");
+        }
+    }
+
+    static boolean isBinarySearchTree(TreeNode node, int min, int max){
+        if(node == null){
+            return true;
+        }
+        if(node.data <= min || node.data >= max){
+            return false;
+        }else{
+            return checkBinarySearchTree(node.left, min, node.data) &&
+                    checkBinarySearchTree(node.right, node.data, max);
+        }
+    }
+
+    static boolean checkBinarySearchTree(TreeNode node, Integer min, Integer max){
+        if(node == null)
+            return true;
+
+        if((min != null && node.data <= min) || (max != null && node.data >=max)){
+            return false;
+        }
+        else{
+            return checkBinarySearchTree(node.left, min, node.data) &&
+                    checkBinarySearchTree(node.right, node.data, max);
+        }
+    }
+
+    // Approach 3: Clean Code (simple and easy)
+
+    public static boolean check(TreeNode root, int maxi, int mini) {
+        if (root == null) {
+            return true;
+        }
+        if (root.data > maxi || root.data < mini) {
+            return false;
+        }
+        return check(root.left, root.data, mini) && check(root.right, maxi, root.data);
+    }
+
+    public static void isBinarySearchTree(TreeNode root) {
+        if (check(root, Integer.MAX_VALUE, Integer.MIN_VALUE)) {
+            System.out.println("YES");
+        } else {
+            System.out.println("NO");
+        }
+    }
+
+    public static List<Integer> inorderTraversal(TreeNode root){
         List<Integer> inorder = new ArrayList<>();
         if(root != null){
             inorderTraversal(root.left);
@@ -379,7 +721,260 @@ public class BinarySearchTree {
         return inorder;
     }
 
-    //Function to find the lowest common ancestor in a BST.
+    private void inOrder(TreeNode root, List<Integer> nodes) {
+        if (root == null)
+            return;
+
+        inOrder(root.left, nodes);
+        nodes.add(root.data);
+        inOrder(root.right, nodes);
+    }
+
+    public List<List<Integer>> getTraversals(TreeNode root) {
+        List<Integer> in = new ArrayList<>();
+        List<Integer> pre = new ArrayList<>();
+        List<Integer> post = new ArrayList<>();
+
+        inorder(root, in);
+        preorder(root, pre);
+        postorder(root, post);
+
+        return Arrays.asList(in, pre, post);
+    }
+
+    private void inorder(TreeNode root, List<Integer> res) {
+        if (root == null) return;
+        inorder(root.left, res);
+        res.add(root.data);
+        inorder(root.right, res);
+    }
+
+    private void preorder(TreeNode root, List<Integer> res) {
+        if (root == null) return;
+        res.add(root.data);
+        preorder(root.left, res);
+        preorder(root.right, res);
+    }
+
+    private void postorder(TreeNode root, List<Integer> res) {
+        if (root == null) return;
+        postorder(root.left, res);
+        postorder(root.right, res);
+        res.add(root.data);
+    }
+
+    public int kthLargestNode(TreeNode root, int k) {
+        List<Integer> nodes = new ArrayList<>();
+        inOrder(root, nodes);
+        if (k > nodes.size()) {
+            throw new IllegalArgumentException("k is out of bounds");
+        }
+        return nodes.get(nodes.size() - k);
+    }
+
+    // TODO: Write methods to find kth largest and kth smallest Node in BST
+
+    // kth Smallest Node element
+
+    public int kthSmallest(TreeNode root, int k) {
+        inorder(root, k);
+        return result;
+    }
+
+    /*
+    k-th Smallest in BST:
+    Given a BST and an integer k, the task is to find the kth smallest element in the BST.
+    If there is no kth smallest element present then return -1.
+    * */
+
+    public int kthSmallestElement(TreeNode root, int k) {
+        if (root == null || k <= 0) {
+            return -1;
+        }
+
+        Stack<TreeNode> stack = new Stack<>();
+        TreeNode curr = root;
+        int count = 0;
+
+        while (curr != null || !stack.isEmpty()) {
+            // Go to the leftmost node
+            while (curr != null) {
+                stack.push(curr);
+                curr = curr.left;
+            }
+
+            // Process the node
+            curr = stack.pop();
+            count++;
+
+            // If k-th smallest is found
+            if (count == k) {
+                return curr.data;
+            }
+
+            // Move to the right subtree
+            curr = curr.right;
+        }
+
+        // If k is greater than the number of nodes
+        return -1;
+    }
+
+    // LeetCode 230. Kth Smallest Element in a BST
+
+    /*
+    Given the root of a binary search tree, and an integer k,
+    return the kth smallest value (1-indexed) of
+    all the values of the nodes in the tree.
+
+    Input: root = [3,1,4,null,2], k = 1
+    Output: 1
+
+    Input: root = [5,3,6,2,4,null,null,1], k = 3
+    Output: 3
+    * */
+
+    // using recursion : inorder find method
+
+    public int kthSmallestTreeNode(TreeNode root, int k) {
+        // code here
+        List<Integer> list = new ArrayList<>();
+        find(root,k,list);
+        if(list.size() < k)
+            return -1;
+        return list.get(k-1);
+    }
+    private static void find(TreeNode root, int k, List<Integer> list){
+        if(root == null)
+            return;
+
+        find(root.left,k,list);
+        list.add(root.data);
+        find(root.right,k,list);
+    }
+
+    // using stack (Efficient Approach)
+
+    public int kthSmallestNode(TreeNode root, int k){
+
+        if(root == null || k<= 0)
+            return -1;
+
+        Stack<TreeNode> stack = new Stack<>();
+
+        TreeNode current = root;
+
+        // Continue traversal while there are nodes to process
+        while(current != null || !stack.isEmpty()){
+
+            // Traverse to the leftmost node, pushing all nodes onto stack
+            if(current != null){
+                stack.push(current);
+                current = current.left;
+            }
+
+            // Process node from stack when no more left children
+            else{
+                current = stack.pop();
+                k--;
+                if(k==0)
+                    return current.data;
+
+                current = current.right;
+            }
+        }
+        return 0; // Return 0 if kth element not found (shouldn't happen with valid input)
+    }
+
+    // kth Largest Node element
+
+    public int kthLargest(TreeNode root, int k){
+        // checking the base case
+        if (root == null)
+            return -1;
+
+        Stack <TreeNode> stack = new Stack <> ();
+
+        TreeNode current = root;
+
+        // traverse until the stack is not empty
+        while(!stack.empty()|| current != null) {
+
+            // if the currentNode is not null, push it into the stack
+            if(current != null) {
+                stack.push(current);
+
+                // moving to the right subtree
+                current = current.right;
+            }
+            else {
+                // getting the top element of the stack
+                current = stack.pop();
+
+                // decrementing the value of k
+                k--;
+                if (k == 0) {
+                    return current.data;
+                }
+
+                // moving to the left subtree
+                current = current.left;
+            }
+        }
+        return 0; // Return 0 if kth element not found (shouldn't happen with valid input)
+    }
+
+    // LeetCode 101. Symmetric Tree
+    /*
+    Given the root of a binary tree, check whether it is a mirror of itself (i.e., symmetric around its center).
+
+    Note: Binary Tree CAN be Symmetric...
+          Binary Search Tree CAN NOT be Symmetric...
+    * */
+
+    public boolean isSymmetric(TreeNode root) {
+
+        if(root == null)
+            return false;
+
+        return isSymmetric(root.left, root.right);
+    }
+
+    boolean isSymmetric(TreeNode leftRoot, TreeNode rightRoot){
+
+        if(leftRoot == null && rightRoot == null)
+            return true;
+
+        else if(leftRoot == null || rightRoot == null)
+            return false;
+
+        if(leftRoot.data != rightRoot.data)
+            return false;
+
+        if(!isSymmetric(leftRoot.left, rightRoot.right))
+            return false;
+
+        if(!isSymmetric(leftRoot.right, rightRoot.left))
+            return false;
+
+        return true;
+    }
+
+    // LeetCode 235. Lowest Common Ancestor of a Binary Search Tree
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q)     {
+
+        if(root == null)
+            return null;
+
+        if(p.data < root.data && q.data < root.data)
+            return lowestCommonAncestor(root.left, p, q);
+
+        else if(p.data > root.data && q.data > root.data)
+            return lowestCommonAncestor(root.right, p, q);
+
+        return root;
+    }
+
     TreeNode LCA(TreeNode root, int n1, int n2) {
 
         if(n1 < root.data && n2 < root.data)
@@ -393,7 +988,7 @@ public class BinarySearchTree {
 
     }
 
-    //First Common Ancestor
+    //First Common Ancestor (Lowest Common Ancestor : LCA)
     /*
     First Common Ancestor of given 2 nodes
     * */
@@ -454,50 +1049,6 @@ public class BinarySearchTree {
             return;
         }
         inorder(root.right, k);
-    }
-
-    public int kthSmallest(TreeNode root, int k) {
-        inorder(root, k);
-        return result;
-    }
-
-    /*
-    k-th Smallest in BST:
-    Given a BST and an integer k, the task is to find the kth smallest element in the BST.
-    If there is no kth smallest element present then return -1.
-    * */
-
-    public int kthSmallestElement(TreeNode root, int k) {
-        if (root == null || k <= 0) {
-            return -1;
-        }
-
-        Stack<TreeNode> stack = new Stack<>();
-        TreeNode curr = root;
-        int count = 0;
-
-        while (curr != null || !stack.isEmpty()) {
-            // Go to the leftmost node
-            while (curr != null) {
-                stack.push(curr);
-                curr = curr.left;
-            }
-
-            // Process the node
-            curr = stack.pop();
-            count++;
-
-            // If k-th smallest is found
-            if (count == k) {
-                return curr.data;
-            }
-
-            // Move to the right subtree
-            curr = curr.right;
-        }
-
-        // If k is greater than the number of nodes
-        return -1;
     }
 
     boolean covers(TreeNode root, TreeNode node){
@@ -582,7 +1133,7 @@ public class BinarySearchTree {
     }
 
     public TreeNode findParent(TreeNode root, TreeNode child){
-        if(root == null || child == null || isLeaf(root))
+        if(root == null || child == null || isLeafNode(root))
             return null;      // since root doesn't have parent. root is parent of entire BST
         else if( (root.right != null && root.right.data == child.data) ||
                 (root.left != null && root.left.data == child.data) )
@@ -610,8 +1161,88 @@ public class BinarySearchTree {
         return left;
     }
 
+    // iterative approach to find parent using Deque
+    public TreeNode searchParent(TreeNode current, int target){
+
+        Deque<TreeNode> parentCandidates = new LinkedList<>();
+
+        String notFoundMessage = "No parent found for the Target; " +
+                "since the target is not present in the tree or "+
+                "target is the root node...";
+
+        if(current == null || current.data == target){
+            // The root node does not have any parent
+            throw new NoSuchElementException(notFoundMessage);
+        }
+
+        while(current != null || !parentCandidates.isEmpty()){
+            while (current != null){
+                parentCandidates.addFirst(current);
+                current = current.left;
+            }
+            current = parentCandidates.pollFirst();
+            if(target == current.left.data || target == current.right.data){
+                return current;
+            }
+            current = current.right;
+        }
+        return null;
+    }
+
+    // * * * *Easy and Efficient recursive approach * * * *
+
+    /*
+    TreeNode parent(int target) throws NoSuchElementException {
+        return searchParentRecursive(root, target);
+    }
+     */
+
+    public TreeNode searchParentRecursive(TreeNode root, int key){
+
+        /*
+        if(root == null || root.data == key) {
+            // The root node does not have any parent
+            throw new NoSuchElementException("No parent found for the Target; " +
+                    "since the target is not present in the tree or "+
+                    "target is the root node...");
+            //return null;
+        }*/
+        if(root == null){
+            return null;
+        }
+
+        // Check if current node is parent of key
+        if ((root.left != null && root.left.data == key) ||
+                (root.right != null && root.right.data == key)) {
+            return root;
+        }
+
+        // Traverse BST
+        if(key < root.data){
+            return searchParentRecursive(root.left, key);
+        }else{
+            return searchParentRecursive(root.right, key);
+        }
+    }
+
+    // Optimized version
+    public TreeNode searchParentRecursive_Optimized(TreeNode root, int key) {
+
+        if (root == null) return null;
+
+        if (key < root.data) {
+            if (root.left != null && root.left.data == key) return root;
+            return searchParentRecursive_Optimized(root.left, key);
+        } else if (key > root.data) {
+            if (root.right != null && root.right.data == key) return root;
+            return searchParentRecursive_Optimized(root.right, key);
+        }
+
+        return null; // key == root.data → root has no parent
+    }
+
     public int findSibling(TreeNode root, int key){
-        if(root == null || root.data==key || isLeaf(root))
+        if(root == null || root.data==key || isLeafNode(root))
             return -1;    // since root can't have sibling, root is parent of entire BST.
         else{
             TreeNode leftChild = root.left;
@@ -644,6 +1275,140 @@ public class BinarySearchTree {
         return parent.left == node ? parent.right : parent.left;
     }
 
+    // inorder successor of a node key
+    TreeNode findSuccessor(TreeNode root, int key) {
+        TreeNode successor = null;
+        while (root != null) {
+            if (key < root.data) {
+
+                // potential successor
+                successor = root;
+
+                // look for smaller successors
+                root = root.left;
+            } else {
+                root = root.right;
+            }
+        }
+        return successor;
+    }
+
+    // Finding inorder predecessor of node key
+    TreeNode findPredecessor(TreeNode root, int key) {
+        TreeNode predecessor = null;
+        while (root != null) {
+            if (key > root.data) {
+
+                // potential predecessor
+                predecessor = root;
+
+                // look for larger predecessors
+                root = root.right;
+            } else {
+                root = root.left;
+            }
+        }
+        return predecessor;
+    }
+
+    // correct approach
+    public int getPredecessor(TreeNode root, int key) {
+        TreeNode predecessor = null;
+
+        while (root != null) {
+            // If the key is greater than the root's value,
+            // the root is a candidate for the predecessor.
+            if (key > root.data) {
+                predecessor = root;
+                root = root.right;
+            }
+            // If the key is smaller or equal, the predecessor must be
+            // in the left subtree.
+            else {
+                root = root.left;
+            }
+        }
+
+        // Return -1 if no predecessor was found, otherwise return the value.
+        return (predecessor == null) ? -1 : predecessor.data;
+    }
+
+    //LeetCode 199. Binary Tree Right Side View
+
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> rightElements = new ArrayList<>();
+
+        if(root != null){
+
+            List<TreeNode> nodes = new ArrayList<>();
+            nodes.add(root);
+
+            while(!nodes.isEmpty()){
+
+                int n = nodes.size();
+                rightElements.add(nodes.get(0).data);
+
+                while(n > 0){
+                    TreeNode curr = nodes.get(0);
+                    nodes.remove(0);
+
+                    if(curr.right != null)
+                        nodes.add(curr.right);
+
+                    if(curr.left != null)
+                        nodes.add(curr.left);
+
+                    n--;
+                }
+            }
+
+        }
+        return rightElements;
+    }
+
+    // approach 2: Level Order Traversal (BFS)
+
+    /*
+    This method processes the tree level by level.
+    1. Use a queue to perform a level-order traversal.
+    2. For each level:
+          Process all nodes in that level.
+          Record the value of the last node processed.  (last node == rightmost node)
+
+    3. Continue until the entire tree has been traversed.
+    * */
+
+    public List<Integer> rightSideViewBST(TreeNode root) {
+
+        List<Integer> rightView = new ArrayList<>();
+
+        if(root == null){
+            return rightView;
+        }
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        while(!queue.isEmpty()){
+            int n = queue.size();
+
+            for(int i=0; i<n; i++){
+
+                TreeNode node = queue.poll();
+
+                if(i == (n-1))// rightmost node at that level
+                    rightView.add(node.data);
+
+                if(node.left != null)
+                    queue.offer(node.left);
+
+                if(node.right != null)
+                    queue.offer(node.right);
+            }
+        }
+        return rightView;
+    }
+
     //LeetCode 993. Cousins in Binary Tree
     public boolean isCousins(TreeNode root, int x, int y) {
 
@@ -657,7 +1422,7 @@ public class BinarySearchTree {
 
     public void levelOrder(TreeNode root){
 
-        if(root != null && isLeaf(root))
+        if(root != null && isLeafNode(root))
             System.out.print(root.data);
         else{
             List<List<Integer>> result = levelOrderTraversal(root);
@@ -675,7 +1440,7 @@ public class BinarySearchTree {
 
     public void levelOrderPath(TreeNode root){
 
-        if(root != null && isLeaf(root))
+        if(root != null && isLeafNode(root))
             System.out.print(root.data);
 
         List<Integer> path = levelOrderTraversal(root).stream()
@@ -686,6 +1451,77 @@ public class BinarySearchTree {
     }
 
     // LeetCode 637. Average of Levels in Binary Tree
+
+    // iterative / recursive approach without using functional programming
+
+    // Best and efficient approach
+
+    public List<Double> averageOfAllLevels(TreeNode root) {
+
+        Queue<TreeNode> levelQueue = new LinkedList<>();
+        levelQueue.add(root);
+        levelQueue.add(null);
+
+        List<Double> avgList = new ArrayList<>();
+
+        while (levelQueue.peek() != null) {
+
+            double sum = 0;
+            int nodes = 0;
+
+            while (levelQueue.peek() != null) {
+
+                TreeNode node = levelQueue.poll();
+                sum += node.data;
+                nodes++;
+
+                if (node.left != null)
+                    levelQueue.add(node.left);
+
+                if (node.right != null)
+                    levelQueue.add(node.right);
+            }
+
+            levelQueue.add(levelQueue.poll());
+            avgList.add(sum / nodes);
+        }
+        return avgList;
+    }
+
+    // The Best and The Most Efficient approach
+
+    public List<Double> averageOfAllLevelsBT(TreeNode root) {
+
+        Queue<TreeNode> levelQueue = new LinkedList<>();
+        List<Double> avgList = new ArrayList<>();
+
+        if(root == null)
+            return avgList;
+
+        levelQueue.offer(root);
+
+        while (!levelQueue.isEmpty()) {
+
+            int levelSize = levelQueue.size();
+            double sum = 0;
+
+            for(int i=0; i<levelSize; i++){
+
+                TreeNode node = levelQueue.poll();
+                sum += node.data;
+
+                if (node.left != null)
+                    levelQueue.offer(node.left);
+
+                if (node.right != null)
+                    levelQueue.offer(node.right);
+            }
+            avgList.add(sum / levelSize);
+        }
+        return avgList;
+    }
+
+
     public List<Double> averageOfLevels(TreeNode root) {
         List<Double> averages = new LinkedList<>();
         if(root.left == null && root.right == null)
@@ -766,6 +1602,170 @@ nodes on each level */
         return result;
     }
 
+    // LeetCode 2583. Kth Largest Sum in a Binary Tree
+
+    /*
+    You are given the root of a binary tree and a positive integer k.
+    The level sum in the tree is the sum of the values of the nodes that are on the same level.
+    Return the kth largest level sum in the tree (not necessarily distinct).
+    If there are fewer than k levels in the tree, return -1.
+    Note that two nodes are on the same level if they have the same distance from the root.
+
+    Input: root = [5,8,9,2,1,3,7,4,6], k = 2
+Output: 13
+Explanation: The level sums are the following:
+- Level 1: 5.
+- Level 2: 8 + 9 = 17.
+- Level 3: 2 + 1 + 3 + 7 = 13.
+- Level 4: 4 + 6 = 10.
+The 2nd largest level sum is 13.
+
+    * */
+
+    // approach 1 : using Level Order Traverse (inefficient)
+
+    public long kthLargestLevelSum(TreeNode root, int k) {
+
+        List<List<Integer>> result = new ArrayList<>();
+        Queue<TreeNode> queue = new LinkedList<>();
+        PriorityQueue<Long> heap = new PriorityQueue<>(Collections.reverseOrder());
+        queue.add(root);
+        while (!queue.isEmpty()) {
+            long sum = 0;
+            List<Integer> level = new ArrayList<>();
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                level.add(node.data);
+                sum += node.data;
+                if (node.left != null) {
+                    queue.add(node.left);
+                }
+                if (node.right != null) {
+                    queue.add(node.right);
+                }
+            }
+            result.add(level);
+            heap.offer(sum);
+        }
+
+        int i=0;
+        while(i<(k-1)){
+            heap.poll();
+            i++;
+        }
+
+        Long kthLargestSum = heap.peek();
+
+        if(kthLargestSum != null){
+            return kthLargestSum;
+        }
+        return -1;
+    }
+
+    // More Optimised approach
+
+    /*
+    current approach is correct in logic, but it’s "heavy"
+    because it stores every single node value in a List<List<Integer>>.
+
+    For a large tree, this consumes a massive amount of memory ($O(N)$ space just for the values)
+    that you don't actually need.
+    To make it cleaner and more efficient, we should focus on "Calculate and Toss."
+     We only care about the sum of each level, not the individual nodes.
+
+     The Refined Strategy
+
+     1. BFS for Level Sums: Use a standard Queue to traverse level by level.
+
+     2. Use a Min-Heap of size $K$:
+
+     Instead of storing all sums and sorting them (or using a Max-Heap),
+     a Min-Heap of size $K$ is more space-efficient.
+     It keeps only the $K$ largest sums encountered so far.
+
+     3. Direct Return: If the total number of levels is less than $k$, return -1.
+
+    * */
+
+    public long kthLargestLevelSum_Optimised(TreeNode root, int k) {
+        if (root == null)
+            return -1;
+
+        // Use a Min-Heap to keep track of the top K largest sums
+        PriorityQueue<Long> minHeap = new PriorityQueue<>();
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int levelCount = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            long levelSum = 0;
+
+            // Process all nodes at the current level
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                levelSum += node.data;
+
+                if (node.left != null)
+                    queue.offer(node.left);
+
+                if (node.right != null)
+                    queue.offer(node.right);
+            }
+            levelCount++;
+
+            // Maintain only the K largest sums in the heap
+            minHeap.offer(levelSum);
+            if (minHeap.size() > k)
+                minHeap.poll();
+        }
+
+        // If we have fewer levels than k, return -1
+        if (levelCount < k)
+            return -1;
+
+        // The top of the min-heap is the kth largest sum
+        if(!minHeap.isEmpty())
+            return minHeap.peek();
+        return -1;
+    }
+
+    // LeetCode 114. Flatten Binary Tree to Linked List
+
+    /*
+    Given the root of a binary tree, flatten the tree into a "linked list":
+
+    The "linked list" should use the same TreeNode class
+      where the right child pointer points to the next node in the list and
+      the left child pointer is always null.
+
+    The "linked list" should be in the same order as a pre-order traversal of the binary tree.
+    * */
+
+    public void flatten(TreeNode root) {
+
+        if(root == null)
+            return;
+
+        TreeNode left = root.left;
+        TreeNode right = root.right;
+
+        root.left = null;
+
+        flatten(left);
+        flatten(right);
+
+        root.right = left;
+
+        TreeNode current = root;
+        while(current.right != null)
+            current = current.right;
+
+        current.right = right;
+    }
+
     public List<Queue<TreeNode>> createLevelLinkedList(TreeNode root){
         ArrayList<Queue<TreeNode>> result = new ArrayList<>();
 
@@ -792,7 +1792,7 @@ nodes on each level */
     }
 
     //Optimized BFS (level order traversal using Deque)
-    static void levelorder(TreeNode root) {
+    static void levelOrderTraversalBST(TreeNode root) {
         if (root == null) return;
         Deque<TreeNode> q = new ArrayDeque<>();
         q.addLast(root);
@@ -859,6 +1859,69 @@ nodes on each level */
         }
 
         return false;
+    }
+
+    //Find all descendants of given node in binary search tree
+
+    public static ArrayList<Integer> findDescendants(TreeNode root, int target) {
+        ArrayList<Integer> descendants = new ArrayList<>();
+
+        // 1. Locate the target node in the BST
+        TreeNode targetNode = findNode(root, target);
+
+        // 2. If node exists, collect all nodes in its subtrees
+        if (targetNode != null) {
+            collectAllNodes(targetNode.left, descendants);
+            collectAllNodes(targetNode.right, descendants);
+        }
+
+        return descendants;
+    }
+
+    // Helper to find the specific node using BST properties
+    private static TreeNode findNode(TreeNode node, int target) {
+        if (node == null || node.data == target) {
+            return node;
+        }
+
+        if (target < node.data) {
+            return findNode(node.left, target);
+        } else {
+            return findNode(node.right, target);
+        }
+    }
+
+    // Helper to perform a traversal and add all child nodes to the list
+    private static void collectAllNodes(TreeNode node, ArrayList<Integer> list) {
+        if (node == null) {
+            return;
+        }
+
+        // Using Pre-order traversal to collect
+        list.add(node.data);
+        collectAllNodes(node.left, list);
+        collectAllNodes(node.right, list);
+    }
+
+    // efficient approach
+
+    public static ArrayList<Integer> descendants(TreeNode root, int target) {
+        ArrayList<Integer> result = new ArrayList<>();
+
+        TreeNode targetNode = findNode(root, target);
+
+        collect(targetNode.left, result);
+        collect(targetNode.right, result);
+
+        return result;
+    }
+
+    static void collect(TreeNode node, ArrayList<Integer> result) {
+        if (node == null) return;
+
+        result.add(node.data);
+        collect(node.left, result);
+        collect(node.right, result);
     }
 
     //LeetCode 1161. Maximum Level Sum of a Binary Tree
@@ -1048,12 +2111,117 @@ Output: 3
     public boolean hasPathSum(TreeNode root, int targetSum) {
         if(root == null)
             return false;
-        else if(root.data == targetSum && isLeaf(root))
+        else if(root.data == targetSum && isLeafNode(root))
             return true;
         else
             return hasPathSum(root.left, (targetSum - root.data)) ||
                     hasPathSum(root.right, (targetSum - root.data));
     }
+
+    // LeetCode 653. Two Sum IV - Input is a BST
+
+    /*
+    Given the root of a binary search tree and an integer k;
+    return true if there exist two elements in the BST such that
+    their sum is equal to k, or false otherwise.
+
+    Input: root = [5,3,6,2,4,null,7], k = 9
+    Output: true
+
+    Input: root = [5,3,6,2,4,null,7], k = 28
+    Output: false
+    * */
+
+    public boolean findTargetTwoSum(TreeNode root, int keySum) {
+
+        ArrayList<Integer> inorder = new ArrayList<>();
+        inorder(root, inorder);
+
+        int n = inorder.size();
+
+        // 2 - Pointers
+        int left = 0;
+        int right = n-1;
+
+        while(left < right){
+
+            int sum = inorder.get(left) + inorder.get(right);
+
+            if(sum == keySum)
+                return true;
+
+            else if(sum < keySum){
+                left++;
+            }
+
+            else{
+                right--;
+            }
+        }
+        return false;
+    }
+
+
+    // Using HashSet and Queue
+    public boolean findTarget_Optimised(TreeNode root, int k) {
+
+        Set<Integer> set  = new HashSet<>();
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.add(root);
+        while (!queue.isEmpty()){
+            TreeNode node =queue.poll();
+            if (set.contains(k - node.data)) return true;
+            set.add(node.data);
+            if (node.left != null) queue.add(node.left);
+            if (node.right != null) queue.add(node.right);
+        }
+        return false;
+    }
+
+    // Recursive approach
+    Set<Integer> set = new HashSet<Integer>();
+
+    public boolean findTargetRecursive(TreeNode root, int k) {
+
+        if(root==null)
+            return false;
+           /*
+check if the set contains the difference of current root value and target
+if yes that means there exist two values whose sum is equal to target , so return true
+        */
+
+        if(set.contains(k-root.data))
+            return true;
+        // else it adds the value to the set
+
+        set.add(root.data);
+        // checks for the left and right nodes and returns ans
+
+        return findTargetRecursive(root.left,k) || findTargetRecursive(root.right,k);
+    }
+
+    // Optimized O(N) time, O(H) space solution using in-order and reverse in-order
+    public boolean findTargetSum(TreeNode root, int target) {
+        if (root == null) return false;
+
+        BSTIterator nextIterator = new BSTIterator(root, true);  // Forward in-order
+        BSTIterator prevIterator = new BSTIterator(root, false); // Reverse in-order
+
+        int left = nextIterator.next();
+        int right = prevIterator.next();
+
+        while (left < right) {
+            int sum = left + right;
+            if (sum == target)
+                return true;
+            if (sum < target)
+                left = nextIterator.next();  // Move forward
+            else right = prevIterator.next();  // Move backward
+        }
+
+        return false;
+    }
+
 
     // LeetCode 103. Binary Search Tree Zigzag Level Order Traversal
     List<List<Integer>> zigZagLevelOrder(TreeNode root){
@@ -1477,10 +2645,6 @@ Final traversal: [1, 4, 3, 2]
         return boundary;
     }
 
-    boolean isLeafNode(TreeNode node){
-        return node != null && node.left == null && node.right == null;
-    }
-
     // Add the left boundary (excluding leaf nodes)
     private void addLeftBoundary(TreeNode node, ArrayList<Integer> boundary) {
         while (node != null) {
@@ -1530,7 +2694,7 @@ Final traversal: [1, 4, 3, 2]
     void getLeaves(TreeNode root, List<Integer> leaves) {
         if (root != null) {
             getLeaves(root.left, leaves);
-            if (isLeaf(root)) {
+            if (isLeafNode(root)) {
                 leaves.add(root.data);
             }
             getLeaves(root.right, leaves);
@@ -1572,53 +2736,8 @@ Final traversal: [1, 4, 3, 2]
         return count;
     }
 
-    // LeetCode 653. Two Sum IV - Input is a BST
-    /*
 
-    Given the root of a binary search tree and an integer k, return true if there exist
-    two elements in the BST such that their sum is equal to k, or false otherwise.
-
-    Input: root = [5,3,6,2,4,null,7], k = 9
-    Output: true
-
-    Input: root = [5,3,6,2,4,null,7], k = 28
-    Output: false
-
-    * */
-
-    /*
-    boolean findTarget(Node root, int target) {
-        List<Integer> inorderPath = inorder(root);
-        int key = 0;
-        for(int x: inorderPath){
-            key = target - x;
-            if(inorderPath.contains(key))
-                return true;
-        }
-        return false;
-    }*/
-
-    public boolean findTarget(TreeNode root, int target) {
-        List<Integer> inorderPath = inorder(root);
-
-        // Using Two-Pointer Technique
-        int left = 0, right = inorderPath.size() - 1;
-
-        while (left < right) {
-            int sum = inorderPath.get(left) + inorderPath.get(right);
-            if (sum == target) {
-                return true;
-            } else if (sum < target) {
-                left++;  // Increase left pointer to get a larger sum
-            } else {
-                right--; // Decrease right pointer to get a smaller sum
-            }
-        }
-        return false;
-    }
-
-
-    List<Integer> inorder(TreeNode root){
+    public List<Integer> inorder(TreeNode root){
 
         List<Integer> inorder = new ArrayList<>();
         Stack<TreeNode> stack = new Stack<>();
@@ -1710,65 +2829,6 @@ Final traversal: [1, 4, 3, 2]
         return result;
     }
 
-    // Using HashSet and Queue
-    public boolean findTarget_Optimised(TreeNode root, int k) {
-
-        Set<Integer> set  = new HashSet<>();
-        Queue<TreeNode> queue = new LinkedList<>();
-        queue.add(root);
-        while (!queue.isEmpty()){
-            TreeNode node =queue.poll();
-            if (set.contains(k - node.data)) return true;
-            set.add(node.data);
-            if (node.left != null) queue.add(node.left);
-            if (node.right != null) queue.add(node.right);
-        }
-        return false;
-    }
-
-    // Recursive approach
-    Set<Integer> set = new HashSet<Integer>();
-
-    public boolean findTargetRecursive(TreeNode root, int k) {
-
-        if(root==null)
-            return false;
-           /*
-check if the set contains the difference of current root value and target
-if yes that means there exist two values whose sum is equal to target , so return true
-        */
-
-        if(set.contains(k-root.data))
-            return true;
-        // else it adds the value to the set
-
-        set.add(root.data);
-        // checks for the left and right nodes and returns ans
-
-        return findTargetRecursive(root.left,k) || findTargetRecursive(root.right,k);
-    }
-
-    // Optimized O(N) time, O(H) space solution using in-order and reverse in-order
-    public boolean findTargetSum(TreeNode root, int target) {
-        if (root == null) return false;
-
-        BSTIterator nextIterator = new BSTIterator(root, true);  // Forward in-order
-        BSTIterator prevIterator = new BSTIterator(root, false); // Reverse in-order
-
-        int left = nextIterator.next();
-        int right = prevIterator.next();
-
-        while (left < right) {
-            int sum = left + right;
-            if (sum == target)
-                return true;
-            if (sum < target)
-                left = nextIterator.next();  // Move forward
-            else right = prevIterator.next();  // Move backward
-        }
-
-        return false;
-    }
 
     //LeetCode 449. Serialize and Deserialize BST
     /*
@@ -1942,6 +3002,75 @@ Output: [2,1,3]
             while (node != null) {
                 stack.push(node);
                 node = forward ? node.left : node.right;
+            }
+        }
+
+        /*
+        Fixing Two nodes of a BST
+
+        Given the root of a Binary search tree(BST),
+        where exactly two nodes were swapped by mistake.
+        Your task is to fix (or correct) the BST by swapping them back.
+         Do not change the structure of the tree.
+
+Note: It is guaranteed that the given input will form BST,
+ except for 2 nodes that will be wrong.
+ All changes must be reflected in the original Binary search tree(BST).
+
+        * */
+
+        void correctBST(TreeNode root) {
+            if (root == null) return;
+
+            TreeNode first = null;
+            TreeNode middle = null;
+            TreeNode last = null;
+            TreeNode prev = null;
+
+            Stack<TreeNode> stack = new Stack<>();
+            TreeNode curr = root;
+
+            // Standard iterative inorder traversal
+            while (!stack.isEmpty() || curr != null) {
+                // 1. Go as far left as possible
+                while (curr != null) {
+                    stack.push(curr);
+                    curr = curr.left;
+                }
+
+                // 2. Process the current node
+                curr = stack.pop();
+
+                // Detect a violation where the previous node is larger than the current
+                if (prev != null && prev.data > curr.data) {
+                    if (first == null) {
+                        // First violation found
+                        first = prev;
+                        middle = curr;
+                    } else {
+                        // Second violation found
+                        last = curr;
+                    }
+                }
+
+                // Move the prev pointer to the node we just evaluated
+                prev = curr;
+
+                // 3. Move to the right child
+                curr = curr.right;
+            }
+
+            // Fix the tree by swapping values back
+            if (first != null && last != null) {
+                // Case 1: The swapped nodes are not adjacent
+                int temp = first.data;
+                first.data = last.data;
+                last.data = temp;
+            } else if (first != null && middle != null) {
+                // Case 2: The swapped nodes are right next to each other
+                int temp = first.data;
+                first.data = middle.data;
+                middle.data = temp;
             }
         }
     }

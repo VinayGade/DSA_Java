@@ -8,17 +8,20 @@ public class KLargestElements {
 
     public static ArrayList<Integer> kLargest(int[] arr, int n, int k){
 
-        MaxHeap maxHeap = new MaxHeap(n);
-        for(int i=0; i<n; i++){
-            maxHeap.insert(arr[i]);
+        MaxHeap maxHeap = new MaxHeap();
+
+        ArrayList<Integer> kLargest = new ArrayList<>();
+
+        for(int x: arr){
+            maxHeap.insert(x);
         }
 
-        ArrayList<Integer> kLargestElements = new ArrayList<>();
-        for(int i=0;i<k;i++){
-            kLargestElements.add(maxHeap.extractMax());
+        for(int i = 0; i < k; i++){
+            int largest = maxHeap.extractMax();
+            kLargest.add(largest);
         }
 
-        return kLargestElements;
+        return kLargest;
     }
 
     public static void main(String[] args){

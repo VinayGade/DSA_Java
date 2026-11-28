@@ -64,6 +64,24 @@ public class NextGreatestLetter {
         return  letters[low % n];
     }
 
+    static char nextGreaterLetter(char[] letters, char target){
+
+        int n = letters.length;
+        int left = 0;
+        int right = n-1;
+
+        while(left <= right){
+
+            int mid = (left + right) / 2;
+
+            if(target >= letters[mid])
+                left = mid+1;
+            else
+                right = mid-1;
+        }
+        return letters[left % n];
+    }
+
     public static void main(String[] args) {
 
         // letters = ["c","f","j"], target = "a"

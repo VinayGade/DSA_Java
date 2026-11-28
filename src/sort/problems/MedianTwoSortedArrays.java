@@ -59,4 +59,54 @@ public class MedianTwoSortedArrays {
         double median = findMedianSortedArrays(nums1, nums2);
         System.out.println("median = "+median);
     }
+
+    public double findMedianSortedArrays(int[] arr1, int m, int[] arr2, int n){
+
+        double median = 0;
+
+        int[] C = merge(arr1, arr2, m, n);
+
+        int size = C.length;
+
+        int mid = size / 2;
+
+        if(size % 2 == 1)
+            median = C[mid];
+        else
+            median = ( C[mid] + C[mid - 1] )/ 2.0d;
+
+        return median;
+    }
+
+    public int[] merge(int[] A, int[] B, int m, int n){
+
+        int[] C = new int[m+n];
+
+        int i = 0;
+        int j = 0;
+        int k = 0;
+
+        while(i < m && j < n){
+            if(A[i] <= B[j]){
+                C[k] = A[i];
+                i++;
+                k++;
+            }else{
+                C[k] = B[j];
+                j++;
+                k++;
+            }
+        }
+        while(i < m){
+            C[k] = A[i];
+            i++;
+            k++;
+        }
+        while(j < n){
+            C[k] = B[j];
+            j++;
+            k++;
+        }
+        return C;
+    }
 }

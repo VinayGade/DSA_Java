@@ -55,4 +55,33 @@ public class PrimeCount {
         int primeCount = countPrimes(n);
         System.out.println("n="+50+", Primes count="+primeCount);
     }
+
+    static int countPrimesLessThan(int limit) {
+
+        int count = 0;
+        if(limit <= 2){
+            return count;
+        }
+
+        int n = 2;
+        while(n<limit){
+            if(isPrime(n)){
+                count++;
+            }
+            n++;
+        }
+        return count;
+    }
+
+    static boolean isPrime(int x){
+        int i = 2;
+        while( (i*i) <= x){
+
+            if(x%i == 0){
+                return false;
+            }
+            i++;
+        }
+        return true;
+    }
 }

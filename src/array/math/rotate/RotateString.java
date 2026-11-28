@@ -60,6 +60,26 @@ public class RotateString {
         return true;
     }
 
+    // Approach: 2 Pointers
+
+    public boolean rotateString2(String s, String goal) {
+
+        int n = s.length();
+        int j = n;
+        n = 2 * n;
+        s = s + s; // doubled
+        int i = 0;
+        while(j <= n){
+            String result = s.substring(i, j);
+            if(result.equals(goal)){
+                return true;
+            }
+            i++;
+            j++;
+        }
+        return false;
+    }
+
     public static void main(String[] args) {
         String s = "abcde";
         String goal = "cdeab";

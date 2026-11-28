@@ -49,6 +49,42 @@ output:
 
 public class LongestPalindromicSubstring {
 
+    // Expand around center : 2 - Pointers approach
+
+    public static String findLongestPalindrome(String s) {
+
+        int n = s.length();
+
+        String longestPalindrome = "";
+
+        for (int i = 0; i < n; i++) {
+
+            // find even length palindrome
+            String evenPalindrome = findPalindrome(s, n, i, (i + 1));
+
+            if (longestPalindrome.length() < evenPalindrome.length()) {
+                longestPalindrome = evenPalindrome;
+            }
+
+            // find odd length palindrome
+            String oddPalindrome = findPalindrome(s, n, i, i);
+
+            if (longestPalindrome.length() < oddPalindrome.length()) {
+                longestPalindrome = oddPalindrome;
+            }
+        }
+        return longestPalindrome;
+    }
+
+    static String findPalindrome(String s, int n, int left, int right){
+
+        while(left >= 0 && right < n && s.charAt(left) == s.charAt(right)){
+            left--;
+            right++;
+        }
+        return s.substring(left+1, right);
+    }
+
     byte[] chars;
     int length;
 
@@ -116,9 +152,15 @@ public class LongestPalindromicSubstring {
 
         int length = longestPalindromeSubstring(s);
         System.out.println(length);
+
+        s = "racecar12321";
+        String result = findLongestPalindrome(s);
+        System.out.println(result);
     }
 
     //best approach: Expand around center
+
+    // return length of longest Palindrome Substring
     static int longestPalindromeSubstring(String s) {
 
         int n = s.length();
@@ -156,5 +198,33 @@ public class LongestPalindromicSubstring {
         }
         // length of palindrome = right - left - 1
         return right - left - 1;
+    }
+
+    // return longest Palindrome Substring
+    static String longestPalindromicSubstring(String s, int n) {
+
+        if (n < 1)
+            return "";
+
+        int start = 0, end = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            // Odd length palindrome (center is i)
+            int len1 = expandFromCenter(s, i, i, n);
+
+            // Even length palindrome (center is between i and i+1)
+            int len2 = expandFromCenter(s, i, (i + 1), n);
+
+            int len = Math.max(len1, len2);
+
+            // Update longest substring indices
+            if (len > (end - start + 1)) {
+                start = i - (len - 1) / 2;
+                end = i + len / 2;
+            }
+        }
+
+        return s.substring(start, end + 1);
     }
 }

@@ -20,6 +20,63 @@ Explanation: [4,9] is also accepted.
 * */
 public class IntersectionOfArrays {
 
+    // 2 - pointers approach
+    public int[] intersect(int[] arr1, int[] arr2) {
+
+        int m = arr1.length;
+        int n = arr2.length;
+
+        Arrays.sort(arr1);
+        Arrays.sort(arr2);
+
+        List<Integer> result = new ArrayList<>();
+
+        int i = 0;
+        int j = 0;
+
+        while(i < m && j < n){
+            if((arr1[i] == arr2[j])){
+                result.add(arr1[i]);
+                i++;
+                j++;
+            }else if(arr1[i] < arr2[j]){
+                i++;
+            }else{
+                j++;
+            }
+        }
+
+        Set<Integer> intersect = new HashSet<>();
+
+        for(int x: result){
+            intersect.add(x);
+        }
+
+        int size = intersect.size();
+
+        int[] intersection = new int[size];
+
+        int k = 0;
+        for(int y: intersect){
+            intersection[k] = y;
+            k++;
+        }
+        return intersection;
+
+        // in case if you allow duplicates:
+        /*
+        int size = result.size();
+
+        int[] intersection = new int[size];
+
+        for(int k=0; k<size; k++){
+            intersection[k] = result.get(k);
+        }
+        return intersection;
+        */
+
+    }
+
     static int[] intersection(int[] nums1, int[] nums2) {
         Set<Integer> set = new HashSet<>();
         Arrays.sort(nums2);

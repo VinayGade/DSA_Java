@@ -37,20 +37,26 @@ public class MoveAll0 {
         return array;
     }
 
-    public static int[] moveZeroesOptimized(int[] nums) {
-        int j=0;
-        int n=nums.length;
-        for(int i=0; i<n; i++) {
-            if(nums[i]!=0) {
-                nums[j]=nums[i];
+    public static int[] moveZeroesOptimized(int[] arr) {
+
+        int n = arr.length;
+
+        // 2 - pointers
+        int i = 0;
+        int j = 0;
+
+        while(i < n){
+            if(arr[i] != 0){
+                arr[j] = arr[i];
                 j++;
             }
+            i++;
         }
-        while(j<n) {
-            nums[j]=0;
+        while(j < n){
+            arr[j] = 0;
             j++;
         }
-        return nums;
+        return arr;
     }
 
     // 2 - pointers

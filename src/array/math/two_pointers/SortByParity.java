@@ -2,6 +2,25 @@ package array.math.two_pointers;
 
 import java.util.Scanner;
 
+/*
+LeetCode 905. Sort Array By Parity:
+Given an integer array nums,
+ move all the even integers at the beginning of the array followed by all the odd integers.
+
+Return any array that satisfies this condition.
+ Example 1:
+
+Input: nums = [3,1,2,4]
+Output: [2,4,3,1]
+Explanation: The outputs [4,2,3,1], [2,4,1,3], and [4,2,1,3] would also be accepted.
+
+Example 2:
+
+Input: nums = [0]
+Output: [0].
+
+* */
+
 // CodeChef: 2 pointers and sliding window
 
 /*
@@ -42,17 +61,43 @@ Once all numbers are placed, update the original array with the sorted result.
 * */
 public class SortByParity {
 
-    public static void sortArrayByParity(int[] nums) {
+    // Easy: 2 - pointers
+    public int[] sortArrayByParity(int[] nums) {
+        int i = 0;
+        int j = nums.length - 1;
+
+        while (i < j) {
+            // If left is already even, just move right
+            if (nums[i] % 2 == 0) {
+                i++;
+            }
+            // If right is already odd, just move left
+            else if (nums[j] % 2 != 0) {
+                j--;
+            }
+            // If left is odd AND right is even, swap them!
+            else {
+                int temp = nums[i];
+                nums[i] = nums[j];
+                nums[j] = temp;
+                i++;
+                j--;
+            }
+        }
+        return nums;
+    }
+
+    public static void sortArrByParity(int[] nums) {
         int n = nums.length;
         int result[] = new int[n];
         int left = 0;
-        int right = n-1;
+        int right = n - 1;
 
-        for(int x: nums){
-            if(x%2 != 0){
+        for (int x : nums) {
+            if (x % 2 != 0) {
                 result[left] = x;
                 left++;
-            }else{
+            } else {
                 result[right] = x;
                 right--;
             }
@@ -76,7 +121,7 @@ public class SortByParity {
             nums[i] = scanner.nextInt();
         }
 
-        sortArrayByParity(nums);
+        sortArrByParity(nums);
 
         for (int num : nums) {
             System.out.print(num + " ");

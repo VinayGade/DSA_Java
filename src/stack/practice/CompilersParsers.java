@@ -3,7 +3,7 @@ package stack.practice;
 import java.util.Scanner;
 import java.util.Stack;
 
-//CodeChef: Stack and Queues:
+//CodeChef: Stack and Queues: Compilers and Parsers
 
 /*
 For an expression to be valid, a “<” symbol must always have a corresponding “>” character
@@ -52,6 +52,41 @@ public class CompilersParsers {
         }
     }
 
+    // Approach 1 : partially correct logic
+
+    public static int longestPrefixLength(String expression) {
+
+        char[] arr = expression.toCharArray();
+
+        int n = arr.length;
+
+        if(arr[0] == '>')
+            return 0;
+
+        Stack<Character> stack = new Stack<>();
+
+        int length = 0;
+        int i = 0;
+        while(i < n){
+            if(arr[i] == '<'){
+                stack.push(arr[i]);
+                length++;
+            }
+            else{
+                if(stack.isEmpty())
+                    break;
+                else{
+                    stack.pop();
+                    length++;
+                }
+            }
+            i++;
+        }
+        return length;
+    }
+
+    // Approach 2 : using Stack and 2 counters: maxValidLength, currentLength
+
     static int compile(String expression) {
 
         int maxValidLength = 0;
@@ -75,5 +110,23 @@ public class CompilersParsers {
             }
         }
         return maxValidLength;
+    }
+
+    // Approach 3 : Clean Code (without using Stack)
+    public static int compileParse(String expression) {
+
+        int balance = 0;
+        int length = 0;
+        for(int i = 0; i < expression.length(); i++){
+            if(expression.charAt(i) == '<')
+                balance++;
+            else
+                balance--;
+            if(balance < 0)
+                break;
+            if(balance == 0)
+                length = i + 1;
+        }
+        return length;
     }
 }

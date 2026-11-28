@@ -33,6 +33,25 @@ Explanation: There is no greater element for any of the elements in the array, s
 
 * */
 
+// Mountain Peak ... same problem
+
+/*
+You are given a list of integers  heights representing the heights of n mountain peaks
+For each peak, you need to find the height of the next higher peak that comes after it in the list.
+If there is no higher peak after a given peak, return -1 for that peak.
+
+input:
+4
+6 5 3 6
+
+output:
+-1 6 6 -1
+
+Constraints:
+
+1 ≤ n ≤ 100000
+0 ≤ heights[i] ≤ 1000000
+* */
 import java.util.ArrayList;
 import java.util.Stack;
 

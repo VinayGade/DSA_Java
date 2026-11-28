@@ -23,6 +23,34 @@ Explanation: Intervals [1,4] and [4,5] are considered overlapping.
 
 public class MergeIntervals {
 
+    public ArrayList<int[]> mergeOverlap(int[][] arr) {
+
+        ArrayList<int[]> result = new ArrayList<>();
+
+        Arrays.sort(arr, (a, b) -> {
+            if(a[0] == b[0])
+                return a[1] - b[1];
+            return a[0] - b[0];
+        });
+
+        result.add(arr[0]);
+
+        for(int i=1; i<arr.length; i++){
+            int x = arr[i][0];
+            int y = arr[i][1];
+
+            int[] curr = result.get(result.size() - 1);
+
+            if(x<=curr[1]){
+                curr[1] = Math.max(curr[1] , y);
+            }else{
+                result.add(arr[i]);
+            }
+        }
+
+        return result;
+    }
+
     static int[][] merge(int[][] intervals){
         if(intervals.length == 1)
             return intervals;

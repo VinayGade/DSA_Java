@@ -1,6 +1,8 @@
 package array.math;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 /*
 Given an array arr of size n−1 that contains distinct integers in the range of 1 to n (inclusive),
@@ -14,6 +16,26 @@ Explanation : All the numbers from 1 to 5 are present except 4.
 * */
 
 public class Missing {
+
+    // missing number from 1 to n
+    // easy
+    static int missingNumberSet(int[] arr, int n){
+
+        Set<Integer> set = new HashSet<>();
+
+        for(int x: arr){
+            set.add(x);
+        }
+
+        int t = 1;
+        while(t < arr[n-1]){
+            if(!set.contains(t)){
+                return t;
+            }
+            t++;
+        }
+        return -1;
+    }
 
     // Note that the size of the array is n-1
     static int missingNumber(int n, int arr[]) {
@@ -46,6 +68,26 @@ public class Missing {
             sum2=sum2+array[i];
 
         return sum1-sum2;
+    }
+
+    // Missing number in permutation  ... missing number in (0 .. n-1)
+
+    public int missingNumber(int[] arr) {
+
+        Arrays.sort(arr);
+        int n = arr.length;
+
+        for(int i=0; i<n; i++){
+            if(arr[i] > i){
+                return i;
+            }
+        }
+
+        if(arr[n-1] != n){
+            return n;
+        }
+
+        return -1; // unreachable
     }
 
     /*

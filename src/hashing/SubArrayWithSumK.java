@@ -47,6 +47,32 @@ Output: false
 
 public class SubArrayWithSumK {
 
+    // precise approach
+    public static int countSubArrayWithSumK(int[] arr, int k) {
+
+        int count = 0;
+        int sum = 0;
+
+        // Map to store (prefixSum, frequency)
+        HashMap<Integer, Integer> map = new HashMap<>();
+
+        map.put(0, 1); // Base case: a prefix sum of 0 has been seen once
+
+        for (int x : arr) {
+
+            // If (sum - k) exists in map, it means there is a sub-array
+            // with sum k ending at this index
+            sum += x;
+
+            if (map.containsKey(sum - k))
+                count += map.get(sum - k);
+
+            // Add current sum to map or update its frequency
+            map.put(sum, map.getOrDefault(sum, 0) + 1);
+        }
+        return count;
+    }
+
     static int countSubarrays(int[] arr, int k) {
 
         int count = 0;
@@ -149,6 +175,12 @@ public class SubArrayWithSumK {
         int[] arr1 = {4, 2, -3, 1, 6};
         int[] arr2 = {4, 2, 0, 1, 6};
         int[] arr3 = {-3, 2, 3, 1, 6};
+
+        int[] nums = {1,2,3};
+        int k = 3;
+
+        System.out.println("k = "+k+", number of subarrays with sum k = "
+                +countSubArrayWithSumK(nums, k));
 
         System.out.println(hasZeroSumSubarray(arr1)); // Output: true
         System.out.println(hasZeroSumSubarray(arr2)); // Output: true

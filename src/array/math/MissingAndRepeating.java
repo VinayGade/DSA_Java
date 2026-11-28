@@ -1,5 +1,6 @@
 package array.math;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 
 public class MissingAndRepeating {
@@ -19,6 +20,72 @@ Output: 2 1
 Explanation: Repeating number is 2 and
 smallest positive missing number is 1.
     * */
+
+    public int[] findRepeatingAndMissingElement(int[] arr) {
+
+        int n = arr.length;
+
+        // repeating
+        int repeating = -1;
+
+        // missing
+        int missing = -1;
+
+        // frequencies
+        int[] frequencies = new int[n];
+
+        for(int i=0; i<n; i++){
+
+            if(frequencies[arr[i] - 1] == 1){
+                repeating = arr[i];
+            }else{
+                frequencies[arr[i] - 1]++;
+            }
+        }
+
+        for(int i=0; i<n; i++){
+            if(frequencies[i] == 0){
+                missing = i+1;
+                break;
+            }
+        }
+
+        int[] result = new int[2];
+
+        result[0] = repeating;
+        result[1] = missing;
+
+        return result;
+    }
+
+    ArrayList<Integer> findTwoElements(int arr[]) {
+
+        int n = arr.length;
+
+        int missing = 0;
+        int repeating = 0;
+
+        boolean[] visited = new boolean[n];
+
+        for(int x: arr){
+            if(visited[x-1]){
+                repeating = x;
+            }
+            visited[x-1] = true;
+        }
+
+        for(int i=0; i<n; i++){
+            if(!visited[i]){
+                missing = i+1;
+                break;
+            }
+        }
+
+        ArrayList<Integer> missingRepeating = new ArrayList<>();
+        missingRepeating.add(repeating);
+        missingRepeating.add(missing);
+        return missingRepeating;
+    }
 
     static int[] findTwoElement(int arr[], int n) {
 
@@ -75,4 +142,29 @@ smallest positive missing number is 1.
         int[] solution = findTwoElement(arr, N);
         System.out.println(solution[0]+" "+solution[1]);
     }
+
+    public static int[] findRepeatingAndMissing(int[] arr) {
+
+        int n = arr.length;
+        int[] freq = new int[n + 1];
+
+        // Count frequency of each number
+        for (int num : arr) {
+            freq[num]++;
+        }
+
+        int repeating = -1;
+        int missing = -1;
+
+        for (int i = 1; i <= n; i++) {
+            if (freq[i] == 2) {
+                repeating = i;
+            } else if (freq[i] == 0) {
+                missing = i;
+            }
+        }
+
+        return new int[] {repeating, missing};
+    }
+
 }

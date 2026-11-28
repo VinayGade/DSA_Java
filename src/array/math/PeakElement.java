@@ -56,9 +56,26 @@ public class PeakElement {
         return -1;
     }
 
+    // Binary Search
+    public static int findPeakElement(int[] arr,int n) {
+        int left = 0;
+        int right = n-1;
+        while(left < right){
+            int mid = (left + right)/2;
+            if(arr[mid] > arr[mid+1])
+                right = mid;
+            else
+                left = mid+1;
+        }
+        return left;
+    }
+
     public static void main(String[] args) {
         int[] arr = {10, 20, 15, 2, 23, 90, 80};
         boolean peak = peak(arr);
         System.out.println("contains peak?" +peak);
+
+        int index = findPeakElement(arr, arr.length);
+        System.out.println(index);
     }
 }

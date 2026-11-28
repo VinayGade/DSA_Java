@@ -2,6 +2,8 @@ package array.math.two_pointers;
 
 //CodeChef: Stack and Queues: Maximum water in a section
 
+// LeetCode 11. Container With Most Water
+
 /*
 Chef owns a swimming pool with width N meters which contains N continuous walls with height h
 (possible zero) and width 1 meter each.
@@ -74,6 +76,54 @@ import java.util.Scanner;
 import java.util.Stack;
 
 public class MaximumWaterSection {
+
+    // "The best approach" : 2 - pointers
+
+    static int maxWaterArea(int[] height) {
+
+        int maxArea = 0;
+        int left = 0;
+        int right = height.length-1;
+
+        while(left < right){
+
+            int area = Math.min(height[left], height[right]) * (right - left);
+
+            maxArea = Math.max(area, maxArea);
+
+            if(height[left] < height[right])
+                left++;
+            else
+                right--;
+        }
+        return maxArea;
+    }
+
+    //approach : 2 - pointers
+
+        public int maxWater(int[] height) {
+            int n = height.length;
+            if (n < 2) return 0;
+
+            int left = 0, right = n - 1;
+            int maxWater = 0;
+
+            while (left < right) {
+                int gap = right - left - 1; // number of removed buildings
+                int water = gap * Math.min(height[left], height[right]);
+                maxWater = Math.max(maxWater, water);
+
+                // Move the smaller building inward
+                if (height[left] < height[right]) {
+                    left++;
+                } else {
+                    right--;
+                }
+            }
+
+            return maxWater;
+        }
+
 
     static int maxWaterSection(int[] height, int n) {
         if (n <= 2) return 0; // No room for water if less than 2 walls
@@ -200,7 +250,7 @@ public class MaximumWaterSection {
         }
 
         int[] heights = {1,8,6,2,5,4,8,3,7};
-        int containerWithMostWater = maxArea(heights);
+        int containerWithMostWater = maxWaterArea(heights);
         System.out.println("containerWithMostWater ="+containerWithMostWater);
     }
 }

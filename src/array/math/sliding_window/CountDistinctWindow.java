@@ -1,7 +1,9 @@
 package array.math.sliding_window;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 
 /*
 Count Distinct elements in each window of size k
@@ -23,6 +25,44 @@ Window 2 of size k = 2 is 1 1. Number of distinct elements in this window is 1.
 * */
 
 public class CountDistinctWindow {
+
+    // Sliding Window + HashMap
+
+    ArrayList<Integer> countDistinctEachWindow(int arr[], int k) {
+
+        int n = arr.length;
+
+        Map<Integer, Integer> map = new HashMap<>();
+        for(int i=0; i<k; i++){
+            if(map.containsKey(arr[i])){
+                map.put(arr[i], map.get(arr[i]) + 1);
+            } else {
+                map.put(arr[i], 1);
+            }
+        }
+
+        ArrayList<Integer> counts = new ArrayList<>();
+        counts.add(map.size());
+
+        for(int i = k; i<n; i++){
+            if(map.containsKey(arr[i-k])){
+                if(map.get(arr[i-k]) > 1){
+                    map.put(arr[i-k], map.get(arr[i-k]) - 1);
+                }else{
+                    map.remove(arr[i-k]);
+                }
+            }
+            if(map.containsKey(arr[i])){
+                map.put(arr[i], map.get(arr[i]) + 1);
+            } else {
+                map.put(arr[i], 1);
+            }
+            counts.add(map.size());
+        }
+        return counts;
+    }
+
+    // Brute force apprach
 
     static ArrayList<Integer> countDistinct(int arr[], int k) {
         // code here

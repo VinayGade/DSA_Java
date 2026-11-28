@@ -1,8 +1,8 @@
 package array.math;
 
-//LeetCode 42 Trapping Rain Water
-
 /*
+LeetCode 42 Trapping Rain Water
+
 Given n non-negative integers representing an elevation map where the width of each bar=1,
 compute how much water it can trap after raining.
 
@@ -20,6 +20,38 @@ Output: 9
 * */
 
 public class TrappingRainWater {
+
+    static int trapWater(int[] heights){
+
+        int n = heights.length;
+
+        if (n <= 2) {
+            return 0;
+        }
+
+        // previous greater element
+        int[] left = new int[n];
+        left[0] = heights[0];
+        for(int i=1; i<n; i++){
+            left[i] = Math.max(left[i-1], heights[i]);
+        }
+
+        // next greater element
+        int[] right = new int[n];
+        right[n-1] = heights[n-1];
+        for(int i=n-2; i>=0; i--){
+            right[i] = Math.max(right[i+1], heights[i]);
+        }
+
+        // compute max water
+        int maxWater = 0;
+
+        for(int i=0; i<n; i++){
+            maxWater += Math.min(left[i], right[i]) - heights[i];
+        }
+
+        return maxWater;
+    }
 
     public static int trap(int[] height) {
         int n = height.length;
@@ -72,5 +104,9 @@ public class TrappingRainWater {
         int[] heights = {4, 2, 1, 3, 0, 1, 2};
         int trappedWater = trapRainWater(heights);
         System.out.println("Rain water = "+trappedWater);
+
+        int[] buildingHeights = {3, 1, 2, 4, 0, 1, 3, 2};
+        int trappedRainWater = trapWater(buildingHeights);
+        System.out.println("Trapped Rain water = "+trappedRainWater);
     }
 }

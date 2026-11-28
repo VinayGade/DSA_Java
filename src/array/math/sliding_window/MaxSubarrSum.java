@@ -52,4 +52,51 @@ public class MaxSubarrSum {
 
         System.out.println(maxSum);
     }
+
+    public int maxSubarraySum(int[] arr, int k) {
+
+        int n = arr.length;
+
+        if(k == 1){
+            return findMax(arr);
+        }
+
+        int sum = 0;
+
+        // sliding windoow
+        int j=0;
+        int i=0;
+        while(i<k){
+            sum += arr[i];    // calculate sum of first k elements
+            i++;
+        }
+
+        int maxSum = sum;
+
+        i=k-1;
+        while(i< (n-1)){
+
+            sum -= arr[j];
+
+            // shift window to right side
+            i++;
+            j++;
+
+            sum += arr[i];
+
+            if(sum > maxSum){
+                maxSum = sum;
+            }
+        }
+
+        return maxSum;
+    }
+
+    int findMax(int[] arr){
+        int max = Integer.MIN_VALUE;
+        for(int x: arr){
+            max = Math.max(x, max);
+        }
+        return max;
+    }
 }

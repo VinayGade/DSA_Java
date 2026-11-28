@@ -2,6 +2,8 @@ package array.math.string.pattern_matching;
 
 import java.util.Scanner;
 
+// LeetCode 28. Find the Index of the First Occurrence in a String
+// Needle in Haystack
 /*
 CodeChef: Find the Pattern:
 
