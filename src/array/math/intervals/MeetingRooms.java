@@ -1,7 +1,5 @@
 package array.math.intervals;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.*;
 
 // LeetCode 252 : N meetings in one room
@@ -46,7 +44,7 @@ class Meeting implements Comparable<Meeting>{
     }
 
     @Override
-    public int compareTo(@NotNull Meeting meeting) {
+    public int compareTo(Meeting meeting) {
         return this.end - meeting.end;
     }
 }

@@ -4,7 +4,7 @@ public class GCDSubArray {
 
     // LeetCode 2447. Number of Subarrays With GCD Equal to K
     /*
-    *
+
 Input: nums = [9,3,1,2,6,3], k = 3
 Output: 4
 *
@@ -24,7 +24,7 @@ Explanation:
 There are no subarrays of nums
 where 7 is the greatest common divisor of all the subarray's elements.
     * */
-    public int subarrayGCD(int[] nums, int k) {
+    public static int subarrayGCD(int[] nums, int k) {
         int subArrCount = 0;
         for(int i=0; i<nums.length; i++) {
 
@@ -45,9 +45,16 @@ where 7 is the greatest common divisor of all the subarray's elements.
         return subArrCount;
     }
 
-    private int gcd(int a, int b) {
+    private static int gcd(int a, int b) {
         if (b == 0)
             return a;
         return gcd(b, a % b);
+    }
+
+    public static void main(String[] args){
+        int[] arr = {9,3,1,2,6,3};
+        int k = 3;
+        int subarr_gcd = subarrayGCD(arr, k);
+        System.out.println(subarr_gcd);
     }
 }
